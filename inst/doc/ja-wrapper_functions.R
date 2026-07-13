@@ -41,7 +41,7 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # fit_tab <- rtmb_table(skill, cond, data = debate)$classic()
 # anova(fit_tab)
 
-## -----------------------------------------------------------------------------
+## ----eval=FALSE---------------------------------------------------------------
 # data(BigFive)
 # 
 # items <- BigFive[, 1:10]
@@ -50,7 +50,7 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # 
 # anova(fit_fa1, fit_fa2)
 
-## -----------------------------------------------------------------------------
+## ----eval=FALSE---------------------------------------------------------------
 # c(AIC_1 = AIC(fit_fa1),
 #   AIC_2 = AIC(fit_fa2),
 #   BIC_1 = BIC(fit_fa1),

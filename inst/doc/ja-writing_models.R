@@ -135,6 +135,95 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # fit_reg$generated_quantities(new_generate)
 
 ## -----------------------------------------------------------------------------
+# library(BayesRTMB)
+# 
+# simulate_exgaussian <- function(N, mu, sigma, lambda) {
+#   rnorm(N, mean = mu, sd = sigma) + rexp(N, rate = lambda)
+# }
+# 
+# set.seed(1234)
+# 
+# true <- c(mu = 0.45, sigma = 0.06, lambda = 8)
+# rt <- simulate_exgaussian(
+#   N = 500,
+#   mu = true["mu"],
+#   sigma = true["sigma"],
+#   lambda = true["lambda"]
+# )
+# 
+# hist(rt)
+
+## -----------------------------------------------------------------------------
+# code_exgaussian <- rtmb_code(
+#   setup = {
+#     Y <- rt
+# 
+#     exgaussian_lpdf <- function(x, mu, sigma, lambda, sum = TRUE) {
+#       z <- (x - mu) / sigma - lambda * sigma
+# 
+#       res <-
+#         log(lambda) +
+#         lambda * (mu - x) +
+#         0.5 * (lambda * sigma)^2 +
+#         RTMB::pnorm(z, log.p = TRUE)
+# 
+#       if (sum) sum(res) else res
+#     }
+#   },
+# 
+#   parameters = {
+#     mu     <- Dim(lower = 0)
+#     sigma  <- Dim(lower = 0)
+#     lambda <- Dim(lower = 0)
+#   },
+# 
+#   model = {
+#     Y ~ exgaussian(mu, sigma, lambda)
+# 
+#     mu     ~ exponential(1)
+#     sigma  ~ exponential(1)
+#     lambda ~ exponential(1 / 10)
+#   },
+# 
+#   generate = {
+#     log_lik <- exgaussian_lpdf(Y, mu, sigma, lambda, sum = FALSE)
+#     report(log_lik)
+#   }
+# )
+
+## -----------------------------------------------------------------------------
+# init_exgaussian <- list(
+#   mu = median(rt) - sd(rt) / 2,
+#   sigma = sd(rt) / 2,
+#   lambda = 1 / (sd(rt) / 2)
+# )
+# 
+# mdl_exgaussian <- rtmb_model(
+#   data = list(rt = rt),
+#   code = code_exgaussian,
+#   init = init_exgaussian
+# )
+
+## -----------------------------------------------------------------------------
+# fit_map <- mdl_exgaussian$optimize(num_estimate = 5)
+# 
+# est_map <- unlist(fit_map$estimate(pars = "parameters"))[names(true)]
+# data.frame(
+#   parameter = names(true),
+#   true = as.numeric(true),
+#   estimate = as.numeric(est_map),
+#   error = as.numeric(est_map - true)
+# )
+
+## -----------------------------------------------------------------------------
+# fit_mcmc <- mdl_exgaussian$sample(parallel = TRUE)
+# fit_mcmc
+# fit_mcmc$WAIC()
+# 
+# fit_vb <- mdl_exgaussian$variational()
+# fit_vb
+
+## -----------------------------------------------------------------------------
 # data(debate)
 # 
 # Y <- debate$sat

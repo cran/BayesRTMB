@@ -308,6 +308,9 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # L_corr ~ lkj_CF_corr(1)
 
 ## -----------------------------------------------------------------------------
+# obs(RT, Choice) ~ diffusion(alpha, tau, beta, delta)
+
+## -----------------------------------------------------------------------------
 # log_dens_mat <- matrix(mu[1] * 0, N, K)
 # for (k in 1:K) {
 #   log_dens_mat[, k] <- normal_lpdf(Y, mu[k], sigma[k], sum = FALSE)

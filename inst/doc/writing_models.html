@@ -364,6 +364,8 @@ Probability Density and Mass Functions</a></li>
 Distributions</a></li>
 <li><a href="#probability-distributions-for-special-types" id="toc-probability-distributions-for-special-types">2-3. Probability
 Distributions for Special Types</a></li>
+<li><a href="#user-defined-distributions" id="toc-user-defined-distributions">2-4. User-Defined
+Distributions</a></li>
 </ul></li>
 <li><a href="#about-parameter-types-dim" id="toc-about-parameter-types-dim">3. About Parameter Types
 (Dim)</a></li>
@@ -517,6 +519,10 @@ elements.</p>
 <h3>2-1. Common Probability Density and Mass Functions</h3>
 <p><strong>Continuous Probability Distributions (LPDF)</strong></p>
 <table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th align="left">Function</th>
@@ -533,26 +539,30 @@ elements.</p>
 <td align="left">Log-normal distribution.</td>
 </tr>
 <tr class="odd">
+<td align="left"><code>exp_mod_normal(mu, sigma, lambda)</code></td>
+<td align="left">Exponentially modified normal distribution.</td>
+</tr>
+<tr class="even">
 <td align="left"><code>exponential(rate)</code></td>
 <td align="left">Exponential distribution.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>cauchy(location, scale)</code></td>
 <td align="left">Cauchy distribution.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>student_t(df, mu, sigma)</code></td>
 <td align="left">Student’s t-distribution.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>gamma(shape, rate)</code></td>
 <td align="left">Gamma distribution.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>inverse_gamma(shape, scale)</code></td>
 <td align="left">Inverse-gamma distribution.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>beta(a, b)</code></td>
 <td align="left">Beta distribution.</td>
 </tr>
@@ -677,11 +687,118 @@ statistics. Extremely computationally efficient for large samples.</td>
 distributions.</td>
 </tr>
 <tr class="even">
+<td align="left"><code>diffusion(alpha, tau, beta, delta)</code></td>
+<td align="left">Drift diffusion model for response times and binary
+choices. Use as <code>obs(RT, Choice) ~ diffusion(...)</code>.</td>
+</tr>
+<tr class="odd">
 <td align="left"><code>wishart(n, V)</code></td>
 <td align="left">Wishart distribution.</td>
 </tr>
 </tbody>
 </table>
+</div>
+<div id="user-defined-distributions" class="section level3">
+<h3>2-4. User-Defined Distributions</h3>
+<p>You can also define a custom log-density function in the
+<code>setup</code> block and use it with the sampling syntax. The
+function name should end in <code>_lpdf</code> for continuous
+distributions or <code>_lpmf</code> for discrete distributions. For
+example, <code>exgaussian_lpdf()</code> can be used in the model block
+as <code>Y ~ exgaussian(mu, sigma, lambda)</code>.</p>
+<p>The following example simulates response times in seconds from an
+ex-Gaussian distribution and fits the same model. Here,
+<code>lambda</code> is the rate of the exponential component.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">library</span>(BayesRTMB)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>simulate_exgaussian <span class="ot">&lt;-</span> <span class="cf">function</span>(N, mu, sigma, lambda) {</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="fu">rnorm</span>(N, <span class="at">mean =</span> mu, <span class="at">sd =</span> sigma) <span class="sc">+</span> <span class="fu">rexp</span>(N, <span class="at">rate =</span> lambda)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>}</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>true <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">mu =</span> <span class="fl">0.45</span>, <span class="at">sigma =</span> <span class="fl">0.06</span>, <span class="at">lambda =</span> <span class="dv">8</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>rt <span class="ot">&lt;-</span> <span class="fu">simulate_exgaussian</span>(</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  <span class="at">N =</span> <span class="dv">500</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  <span class="at">mu =</span> true[<span class="st">&quot;mu&quot;</span>],</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>  <span class="at">sigma =</span> true[<span class="st">&quot;sigma&quot;</span>],</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>  <span class="at">lambda =</span> true[<span class="st">&quot;lambda&quot;</span>]</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>)</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="fu">hist</span>(rt)</span></code></pre></div>
+<p>The user-defined distribution is placed in <code>setup</code>. The
+model block can then use the same sampling syntax as built-in
+distributions.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>code_exgaussian <span class="ot">&lt;-</span> <span class="fu">rtmb_code</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">setup =</span> {</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>    Y <span class="ot">&lt;-</span> rt</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>    exgaussian_lpdf <span class="ot">&lt;-</span> <span class="cf">function</span>(x, mu, sigma, lambda, <span class="at">sum =</span> <span class="cn">TRUE</span>) {</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>      z <span class="ot">&lt;-</span> (x <span class="sc">-</span> mu) <span class="sc">/</span> sigma <span class="sc">-</span> lambda <span class="sc">*</span> sigma</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>      res <span class="ot">&lt;-</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>        <span class="fu">log</span>(lambda) <span class="sc">+</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>        lambda <span class="sc">*</span> (mu <span class="sc">-</span> x) <span class="sc">+</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>        <span class="fl">0.5</span> <span class="sc">*</span> (lambda <span class="sc">*</span> sigma)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>        RTMB<span class="sc">::</span><span class="fu">pnorm</span>(z, <span class="at">log.p =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>      <span class="cf">if</span> (sum) <span class="fu">sum</span>(res) <span class="cf">else</span> res</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>    }</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>  },</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  <span class="at">parameters =</span> {</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>    mu     <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="at">lower =</span> <span class="dv">0</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>    sigma  <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="at">lower =</span> <span class="dv">0</span>)</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="at">lower =</span> <span class="dv">0</span>)</span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>  },</span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>  <span class="at">model =</span> {</span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>    Y <span class="sc">~</span> <span class="fu">exgaussian</span>(mu, sigma, lambda)</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a>    mu     <span class="sc">~</span> <span class="fu">exponential</span>(<span class="dv">1</span>)</span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>    sigma  <span class="sc">~</span> <span class="fu">exponential</span>(<span class="dv">1</span>)</span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a>    lambda <span class="sc">~</span> <span class="fu">exponential</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="dv">10</span>)</span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a>  },</span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a></span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a>  <span class="at">generate =</span> {</span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a>    log_lik <span class="ot">&lt;-</span> <span class="fu">exgaussian_lpdf</span>(Y, mu, sigma, lambda, <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a>    <span class="fu">report</span>(log_lik)</span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a>  }</span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a>)</span></code></pre></div>
+<p>For this model, it is helpful to provide initial values on the scale
+of the observed response times.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>init_exgaussian <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">mu =</span> <span class="fu">median</span>(rt) <span class="sc">-</span> <span class="fu">sd</span>(rt) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">sigma =</span> <span class="fu">sd</span>(rt) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">lambda =</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="fu">sd</span>(rt) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>mdl_exgaussian <span class="ot">&lt;-</span> <span class="fu">rtmb_model</span>(</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="at">data =</span> <span class="fu">list</span>(<span class="at">rt =</span> rt),</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="at">code =</span> code_exgaussian,</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="at">init =</span> init_exgaussian</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>)</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl_exgaussian<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">num_estimate =</span> <span class="dv">5</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>est_map <span class="ot">&lt;-</span> <span class="fu">unlist</span>(fit_map<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>))[<span class="fu">names</span>(true)]</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>  <span class="at">parameter =</span> <span class="fu">names</span>(true),</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>  <span class="at">true =</span> <span class="fu">as.numeric</span>(true),</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>  <span class="at">estimate =</span> <span class="fu">as.numeric</span>(est_map),</span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>  <span class="at">error =</span> <span class="fu">as.numeric</span>(est_map <span class="sc">-</span> true)</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>)</span></code></pre></div>
+<p>The same model can be sampled with MCMC or fit with variational
+inference.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>fit_mcmc <span class="ot">&lt;-</span> mdl_exgaussian<span class="sc">$</span><span class="fu">sample</span>(<span class="at">parallel =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>fit_mcmc</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">WAIC</span>()</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>fit_vb <span class="ot">&lt;-</span> mdl_exgaussian<span class="sc">$</span><span class="fu">variational</span>()</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>fit_vb</span></code></pre></div>
+<p>When WAIC is needed, the <code>generate</code> block should save an
+observation-wise <code>log_lik</code> by calling the custom
+<code>_lpdf</code> with <code>sum = FALSE</code>.</p>
 </div>
 </div>
 <div id="about-parameter-types-dim" class="section level2">
@@ -895,23 +1012,23 @@ vector inside a loop.</p>
 will later be assigned AD values, use <code>rtmb_vector()</code> or
 <code>rtmb_array()</code> instead of <code>numeric()</code>,
 <code>matrix()</code>, or <code>array()</code>.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>model <span class="ot">=</span> {</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  eta <span class="ot">&lt;-</span> <span class="fu">rtmb_vector</span>(<span class="dv">0</span>, N)</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(N)) {</span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>    eta[i] <span class="ot">&lt;-</span> alpha <span class="sc">+</span> X[i, ] <span class="sc">%*%</span> beta</span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  }</span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  Y <span class="sc">~</span> <span class="fu">normal</span>(eta, sigma)</span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>}</span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>model <span class="ot">=</span> {</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  logit_x <span class="ot">&lt;-</span> <span class="fu">rtmb_array</span>(<span class="dv">0</span>, <span class="at">dim =</span> <span class="fu">c</span>(N_time, C, D))</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="cf">for</span> (t <span class="cf">in</span> <span class="fu">seq_len</span>(N_time)) {</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>    <span class="cf">for</span> (c <span class="cf">in</span> <span class="fu">seq_len</span>(C)) {</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>      <span class="cf">for</span> (d <span class="cf">in</span> <span class="fu">seq_len</span>(D)) {</span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>        logit_x[t, c, d] <span class="ot">&lt;-</span> alpha[d] <span class="sc">+</span> beta[d] <span class="sc">*</span> X[t, c]</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>      }</span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>    }</span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  }</span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>model <span class="ot">=</span> {</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  eta <span class="ot">&lt;-</span> <span class="fu">rtmb_vector</span>(<span class="dv">0</span>, N)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(N)) {</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>    eta[i] <span class="ot">&lt;-</span> alpha <span class="sc">+</span> X[i, ] <span class="sc">%*%</span> beta</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  }</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  Y <span class="sc">~</span> <span class="fu">normal</span>(eta, sigma)</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>model <span class="ot">=</span> {</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  logit_x <span class="ot">&lt;-</span> <span class="fu">rtmb_array</span>(<span class="dv">0</span>, <span class="at">dim =</span> <span class="fu">c</span>(N_time, C, D))</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="cf">for</span> (t <span class="cf">in</span> <span class="fu">seq_len</span>(N_time)) {</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>    <span class="cf">for</span> (c <span class="cf">in</span> <span class="fu">seq_len</span>(C)) {</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>      <span class="cf">for</span> (d <span class="cf">in</span> <span class="fu">seq_len</span>(D)) {</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>        logit_x[t, c, d] <span class="ot">&lt;-</span> alpha[d] <span class="sc">+</span> beta[d] <span class="sc">*</span> X[t, c]</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>      }</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>    }</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  }</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>}</span></code></pre></div>
 <p>Inside <code>rtmb_code()</code>, BayesRTMB usually provides the AD
 seed automatically from the model parameters, so you normally do not
 need to set the <code>seed</code> argument. These helpers are mainly for
@@ -926,7 +1043,7 @@ evaluation.</p>
 automatically have methods added in newer versions. Use
 <code>upgrade_fit()</code> to rebuild an existing MCMC, VB, MAP, or
 classic fit object with the currently loaded class definitions.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">upgrade_fit</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">upgrade_fit</span>(fit)</span></code></pre></div>
 <p>This does not refit the model. It copies the stored estimation
 results into a new fit object, and by default also rebuilds the embedded
 model object when possible.</p>
