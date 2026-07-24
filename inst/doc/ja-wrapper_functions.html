@@ -471,6 +471,16 @@ MCMC、MAP推定、変分推論、そして頻度主義的分析を切り替え�
 </tr>
 </tbody>
 </table>
+<p><code>rtmb_lm()</code>、<code>rtmb_glm()</code>、<code>rtmb_lmer()</code>、<code>rtmb_glmer()</code>では、formula
+の環境に変数がある場合は <code>data</code>
+を省略できます。省略時はformula内で変数名を
+そのまま使い、<code>$</code>、<code>[[</code>、<code>.</code>
+を含む式では明示的に <code>data</code> を指定します。</p>
+<p>IRTで <code>prior_normal()</code>
+を指定した場合、自由に推定される識別力パラメータには 既定で
+<code>a ~ exponential(1 / 2)</code>、すなわち平均2の指数事前分布が使われます。
+rateを変更する場合は <code>prior_normal(a_rate = ...)</code>
+と指定します。</p>
 </div>
 <div id="推定のイメージ" class="section level1">
 <h1>推定のイメージ</h1>
@@ -566,23 +576,24 @@ MCMC、MAP推定、変分推論、そして頻度主義的分析を切り替え�
 ##     Y2 &lt;- as.numeric(na.omit(Y[G == 2]))
 ##   }, 
 ##   parameters = {
-##     mean0 = Dim(1)
-##     mean1 = Dim(1)
-##     sd = Dim(2, lower = 0)
+##     total_mean = Dim(1)
+##     sd = Dim(1, lower = 0)
+##     diff = Dim(1)
 ##   }, 
 ##   transform = {
-##     diff &lt;- mean0 - mean1
-##     mean &lt;- (mean0 + mean1)/2
-##     sd_pooled &lt;- sqrt((sd[1]^2 + sd[2]^2)/2)
-##     delta &lt;- diff/sd_pooled
+##     delta &lt;- diff/sd
+##     mean0 &lt;- total_mean + diff/2
+##     mean1 &lt;- total_mean - diff/2
 ##   }, 
 ##   model = {
-##     Y1 ~ normal(mean0, sd[1])
-##     Y2 ~ normal(mean1, sd[2])
+##     Y1 ~ normal(mean0, sd)
+##     Y2 ~ normal(mean1, sd)
 ##   }
 ## )</code></pre>
-<p>この例は Welch の
-t検定に対応するモデルです。通常の検定としては短く呼び出せますが、内部では2群それぞれの平均と標準偏差を推定するモデルとして表現されています。</p>
+<p>この既定例は等分散を仮定する2標本
+t検定に対応し、2群で共通の標準偏差を推定します。<code>var.equal = FALSE</code>
+を指定すると、2群の標準偏差を別々に推定する Welch
+型のモデルになります。</p>
 <p>このように、ラッパー関数は「簡単に使う」ための入り口であると同時に、「どのモデルを推定しているか」を確認しながら、必要に応じて独自の
 <code>rtmb_code()</code> へ進むための足場にもなります。</p>
 </div>

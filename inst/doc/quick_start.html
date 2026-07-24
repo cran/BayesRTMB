@@ -468,7 +468,6 @@ are used.</p>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>fit_map</span></code></pre></div>
 <pre class="text"><code>## Starting RTMB optimization...
 ## 
-## 
 ## Call:
 ## MAP Estimation via RTMB
 ## 
@@ -644,7 +643,6 @@ ordinary t test.</p>
 ## Checking RTMB setup...
 ## Starting RTMB optimization...
 ## 
-## 
 ## Call:
 ## Classical estimation via ttest 
 ## 
@@ -667,7 +665,9 @@ frequentist analysis.</p>
 <h1>9. Compute a Bayes Factor with a JZS Prior</h1>
 <p>The same t test can also be used to compute a Bayes factor by placing
 a Cauchy prior on the effect size <code>delta</code> through the JZS
-prior.</p>
+prior. BayesRTMB also applies the Jeffreys scale prior <span class="math inline">\(p(\sigma) \propto 1/\sigma\)</span> to the
+residual standard deviation; for an unequal-variance test, it is applied
+separately to both group standard deviations.</p>
 <div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>mdl_t_jzs <span class="ot">&lt;-</span> <span class="fu">rtmb_ttest</span>(</span>
 <span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  sat <span class="sc">~</span> cond,</span>
 <span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>

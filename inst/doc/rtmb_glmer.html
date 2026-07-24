@@ -344,7 +344,11 @@ rtmb_glmer()</h1>
 <ul>
 <li><a href="#purpose" id="toc-purpose">Purpose</a></li>
 <li><a href="#a-minimal-random-intercept-model" id="toc-a-minimal-random-intercept-model">1. A Minimal Random-Intercept
-Model</a></li>
+Model</a>
+<ul>
+<li><a href="#omitting-data" id="toc-omitting-data">Omitting
+<code>data</code></a></li>
+</ul></li>
 <li><a href="#choosing-an-inference-method" id="toc-choosing-an-inference-method">2. Choosing an Inference
 Method</a>
 <ul>
@@ -449,7 +453,6 @@ summaries.</p>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>fit_map</span></code></pre></div>
 <pre class="text"><code>## Starting RTMB optimization...
 ## 
-## 
 ## Call:
 ## MAP Estimation via RTMB
 ## 
@@ -466,6 +469,25 @@ summaries.</p>
 ## sd[Int]       0.51020     0.06780    0.39310    0.66210 </code></pre>
 <p>Random effects are stored separately in
 <code>fit_map$random_effects</code>.</p>
+<div id="omitting-data" class="section level2">
+<h2>Omitting <code>data</code></h2>
+<p>For <code>rtmb_lm()</code>, <code>rtmb_glm()</code>,
+<code>rtmb_lmer()</code>, and <code>rtmb_glmer()</code>, the
+<code>data</code> argument is optional. When it is omitted, variables
+are resolved from the formula environment.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>y <span class="ot">&lt;-</span> dat<span class="sc">$</span>y</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> dat<span class="sc">$</span>x</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>group <span class="ot">&lt;-</span> dat<span class="sc">$</span>group</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>mdl_from_env <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> group),</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>)</span></code></pre></div>
+<p>Use bare variable names in a formula without <code>data</code>.
+Formulas containing <code>$</code>, <code>[[</code>, or <code>.</code>
+require an explicit <code>data</code> argument.</p>
+</div>
 </div>
 <div id="choosing-an-inference-method" class="section level1">
 <h1>2. Choosing an Inference Method</h1>
@@ -473,13 +495,13 @@ summaries.</p>
 <h2>MCMC</h2>
 <p>Use <code>sample()</code> when you want the full posterior
 distribution.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>fit_mcmc <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">sampling =</span> <span class="dv">1000</span>,</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">warmup =</span> <span class="dv">1000</span>,</span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">4</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>)</span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>fit_mcmc <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="at">sampling =</span> <span class="dv">1000</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">warmup =</span> <span class="dv">1000</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">4</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
 <pre class="text"><code>## variable     mean    sd      map     q2.5    q97.5  ess_bulk  ess_tail  rhat
 ## lp        -407.11  2.34  -405.02  -412.54  -403.91       812       963  1.00
 ## b[talk]      0.27  0.06     0.27     0.16     0.38      1210      1314  1.00
@@ -493,7 +515,7 @@ especially when comparing models with bridge sampling.</p>
 <h2>MAP with Laplace Approximation</h2>
 <p>For hierarchical models, <code>optimize()</code> uses Laplace
 approximation by default.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">laplace =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">laplace =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <p>Parameters declared internally as random effects are integrated by
 Laplace approximation. This is often much faster than sampling all
 random effects directly.</p>
@@ -501,10 +523,10 @@ random effects directly.</p>
 <div id="variational-inference" class="section level2">
 <h2>Variational Inference</h2>
 <p><code>variational()</code> gives an approximate posterior.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>fit_vb <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">variational</span>(</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;meanfield&quot;</span>,</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">5000</span></span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>fit_vb <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">variational</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;meanfield&quot;</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">5000</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>)</span></code></pre></div>
 <p>VB is useful for initial exploration or larger models, but it may
 underestimate uncertainty.</p>
 </div>
@@ -512,59 +534,59 @@ underestimate uncertainty.</p>
 <h2>Classical Estimation</h2>
 <p>For supported flat-prior wrapper models, <code>classic()</code> gives
 frequentist-style summaries.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>mdl_flat <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  sat <span class="sc">~</span> talk <span class="sc">+</span> perf <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> group),</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_flat</span>()</span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>)</span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a></span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>fit_cl <span class="ot">&lt;-</span> mdl_flat<span class="sc">$</span><span class="fu">classic</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>mdl_flat <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  sat <span class="sc">~</span> talk <span class="sc">+</span> perf <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> group),</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_flat</span>()</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>)</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>fit_cl <span class="ot">&lt;-</span> mdl_flat<span class="sc">$</span><span class="fu">classic</span>()</span></code></pre></div>
 </div>
 </div>
 <div id="formula-syntax-and-visualization" class="section level1">
 <h1>3. Formula Syntax and Visualization</h1>
 <div id="random-intercepts" class="section level2">
 <h2>Random Intercepts</h2>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">rtmb_glmer</span>(y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id), <span class="at">data =</span> dat, <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">rtmb_glmer</span>(y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id), <span class="at">data =</span> dat, <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>)</span></code></pre></div>
 <p>This allows each <code>id</code> to have its own intercept.</p>
 </div>
 <div id="random-slopes" class="section level2">
 <h2>Random Slopes</h2>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">rtmb_glmer</span>(y <span class="sc">~</span> x <span class="sc">+</span> (x <span class="sc">|</span> id), <span class="at">data =</span> dat, <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">rtmb_glmer</span>(y <span class="sc">~</span> x <span class="sc">+</span> (x <span class="sc">|</span> id), <span class="at">data =</span> dat, <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>)</span></code></pre></div>
 <p>This allows both the intercept and the effect of <code>x</code> to
 vary by <code>id</code>.</p>
 </div>
 <div id="multiple-grouping-factors" class="section level2">
 <h2>Multiple Grouping Factors</h2>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">rtmb_glmer</span>(y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> subject) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> item),</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;bernoulli&quot;</span></span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">rtmb_glmer</span>(y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> subject) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> item),</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;bernoulli&quot;</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>)</span></code></pre></div>
 <p>This is useful for crossed or partially crossed designs.</p>
 </div>
 <div id="conditional-effects" class="section level2">
 <h2>Conditional Effects</h2>
 <p>After fitting regression, GLM, or GLMM models, use
 <code>conditional_effects()</code> to inspect fitted relationships.</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>mdl_int <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  sat <span class="sc">~</span> talk <span class="sc">*</span> perf <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> group),</span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>)</span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a></span>
-<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>fit_int <span class="ot">&lt;-</span> mdl_int<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a></span>
-<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>ce <span class="ot">&lt;-</span> <span class="fu">conditional_effects</span>(fit_int, <span class="at">effect =</span> <span class="st">&quot;talk:perf&quot;</span>)</span>
-<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="fu">plot</span>(ce)</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>mdl_int <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  sat <span class="sc">~</span> talk <span class="sc">*</span> perf <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> group),</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>)</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>fit_int <span class="ot">&lt;-</span> mdl_int<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>ce <span class="ot">&lt;-</span> <span class="fu">conditional_effects</span>(fit_int, <span class="at">effect =</span> <span class="st">&quot;talk:perf&quot;</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="fu">plot</span>(ce)</span></code></pre></div>
 <pre class="text"><code>## Conditional effects for: talk:perf
 ## focal variable: talk
 ## moderator: perf
 ## moderator values: mean - 1 SD, mean, mean + 1 SD</code></pre>
 <p>For a table of simple slopes or pairwise contrasts, use
 <code>simple_effects()</code>.</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">simple_effects</span>(fit_int, <span class="at">effect =</span> <span class="st">&quot;talk:perf&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">simple_effects</span>(fit_int, <span class="at">effect =</span> <span class="st">&quot;talk:perf&quot;</span>)</span></code></pre></div>
 <pre class="text"><code>## --- Simple Effects Analysis ---
 ## moderator perf          term estimate  lower upper
 ## perf       2.930 Slope of talk    0.038 -0.118 0.191
@@ -640,25 +662,25 @@ vary by <code>id</code>.</p>
 </tbody>
 </table>
 <p>Example:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>mdl_bin <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;bernoulli&quot;</span>,</span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>mdl_bin <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;bernoulli&quot;</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>)</span></code></pre></div>
 </div>
 <div id="data-handling" class="section level1">
 <h1>5. Data Handling</h1>
 <div id="wide-data-can-be-converted-internally" class="section level2">
 <h2>Wide Data Can Be Converted Internally</h2>
 <p>Some repeated-measures data are stored in wide format.</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>mdl_wide <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="fu">cbind</span>(y_t1, y_t2, y_t3) <span class="sc">~</span> cond <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="at">data =</span> dat_wide,</span>
-<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
-<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  <span class="at">within =</span> <span class="fu">list</span>(<span class="at">time =</span> <span class="fu">c</span>(<span class="st">&quot;t1&quot;</span>, <span class="st">&quot;t2&quot;</span>, <span class="st">&quot;t3&quot;</span>)),</span>
-<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
-<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>mdl_wide <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="fu">cbind</span>(y_t1, y_t2, y_t3) <span class="sc">~</span> cond <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>  <span class="at">data =</span> dat_wide,</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>  <span class="at">within =</span> <span class="fu">list</span>(<span class="at">time =</span> <span class="fu">c</span>(<span class="st">&quot;t1&quot;</span>, <span class="st">&quot;t2&quot;</span>, <span class="st">&quot;t3&quot;</span>)),</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a>)</span></code></pre></div>
 <p>The wrapper can reshape the outcome internally into a long-format
 representation when appropriate. This keeps the user-facing formula
 compact while still creating the long-format model structure used
@@ -669,13 +691,13 @@ internally.</p>
 <p>Use <code>factors =</code> when variables should be treated as
 categorical even if they are stored as numeric or character
 variables.</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>mdl_fac <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  y <span class="sc">~</span> cond <span class="sc">*</span> time <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
-<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
-<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>  <span class="at">factors =</span> <span class="fu">c</span>(<span class="st">&quot;cond&quot;</span>, <span class="st">&quot;time&quot;</span>),</span>
-<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
-<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>mdl_fac <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  y <span class="sc">~</span> cond <span class="sc">*</span> time <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="at">factors =</span> <span class="fu">c</span>(<span class="st">&quot;cond&quot;</span>, <span class="st">&quot;time&quot;</span>),</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>)</span></code></pre></div>
 <p>Internally, those variables are converted to factors before
 constructing design matrices.</p>
 </div>
@@ -683,13 +705,13 @@ constructing design matrices.</p>
 <h2>Centering Within Cluster</h2>
 <p>Cluster-mean centering and centering within cluster can be specified
 through wrapper options.</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>mdl_cwc <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> x_cwc <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> group),</span>
-<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
-<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="at">cwc =</span> <span class="fu">list</span>(<span class="at">cluster =</span> <span class="st">&quot;group&quot;</span>, <span class="at">pars =</span> <span class="st">&quot;x&quot;</span>),</span>
-<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
-<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>mdl_cwc <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> x_cwc <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> group),</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="at">cwc =</span> <span class="fu">list</span>(<span class="at">cluster =</span> <span class="st">&quot;group&quot;</span>, <span class="at">pars =</span> <span class="st">&quot;x&quot;</span>),</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>)</span></code></pre></div>
 <p>This is useful when you want to separate within-cluster and
 between-cluster effects.</p>
 </div>
@@ -700,12 +722,12 @@ between-cluster effects.</p>
 <h2><code>prior_flat()</code></h2>
 <p><code>prior_flat()</code> removes prior density contributions and is
 used when you want a maximum-likelihood or classical interpretation.</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>mdl_flat <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
-<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
-<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_flat</span>()</span>
-<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>mdl_flat <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_flat</span>()</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>)</span></code></pre></div>
 <p>Use <code>classic()</code> with flat-prior wrapper models when a
 frequentist-style summary is desired.</p>
 </div>
@@ -714,12 +736,15 @@ frequentist-style summary is desired.</p>
 <p><code>prior_normal()</code> is the most beginner-friendly Bayesian
 default. It uses normal priors for location and regression parameters
 and positive priors such as exponential priors for scale parameters.</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>mdl_norm <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
-<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
-<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
-<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>)</span></code></pre></div>
+<p>The <code>sigma_rate</code> and <code>tau_rate</code> arguments are
+exponential <strong>rates</strong>, not means. Their defaults are both
+<code>1 / 5</code>, corresponding to exponential priors with mean 5.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>mdl_norm <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>)</span></code></pre></div>
 <p>This is a good starting point when you want a simple Bayesian
 GLMM.</p>
 </div>
@@ -727,12 +752,12 @@ GLMM.</p>
 <h2><code>prior_weak()</code></h2>
 <p><code>prior_weak()</code> builds weakly informative priors using
 information such as the outcome range.</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>mdl_weak <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
-<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
-<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_weak</span>(<span class="at">y_range =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>))</span>
-<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>mdl_weak <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  y <span class="sc">~</span> x <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_weak</span>(<span class="at">y_range =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>))</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>)</span></code></pre></div>
 <p>The basic idea is:</p>
 <ul>
 <li>use the range of the outcome to set a reasonable intercept
@@ -751,12 +776,12 @@ scale for the model.</p>
 <h2>Regularized Priors</h2>
 <p>Regularized priors such as horseshoe-like priors or spike-and-slab
 priors are useful when many predictors are included.</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>mdl_rhs <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  y <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x3 <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
-<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
-<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_rhs</span>(<span class="at">y_range =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>))</span>
-<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>mdl_rhs <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  y <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x3 <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_rhs</span>(<span class="at">y_range =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>))</span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a>)</span></code></pre></div>
 <p>MCMC is often more reliable than MAP for strongly regularized
 models.</p>
 </div>
@@ -765,11 +790,11 @@ models.</p>
 <p>The JZS prior is mainly useful for Bayes-factor style testing,
 especially in t-test style models where the standardized effect size is
 a central parameter.</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>mdl_jzs <span class="ot">&lt;-</span> <span class="fu">rtmb_ttest</span>(</span>
-<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  y <span class="sc">~</span> group,</span>
-<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_jzs</span>()</span>
-<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>mdl_jzs <span class="ot">&lt;-</span> <span class="fu">rtmb_ttest</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  y <span class="sc">~</span> group,</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_jzs</span>()</span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a>)</span></code></pre></div>
 <p>For GLMMs, <code>prior_normal()</code> or <code>prior_weak()</code>
 is usually easier to interpret. Use JZS priors when the model and
 hypothesis are explicitly designed for JZS-style Bayes-factor
@@ -780,15 +805,15 @@ analysis.</p>
 <h1>7. Residual Correlation</h1>
 <p><code>rtmb_glmer()</code> can represent residual correlation
 structures such as AR(1).</p>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>mdl_ar1 <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
-<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  y <span class="sc">~</span> time <span class="sc">+</span> cond,</span>
-<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
-<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a>  <span class="at">resid_corr =</span> <span class="st">&quot;ar1&quot;</span>,</span>
-<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a>  <span class="at">resid_time =</span> <span class="st">&quot;time&quot;</span>,</span>
-<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a>  <span class="at">resid_group =</span> <span class="st">&quot;id&quot;</span>,</span>
-<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
-<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>mdl_ar1 <span class="ot">&lt;-</span> <span class="fu">rtmb_glmer</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>  y <span class="sc">~</span> time <span class="sc">+</span> cond,</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>  <span class="at">family =</span> <span class="st">&quot;gaussian&quot;</span>,</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>  <span class="at">resid_corr =</span> <span class="st">&quot;ar1&quot;</span>,</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>  <span class="at">resid_time =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a>  <span class="at">resid_group =</span> <span class="st">&quot;id&quot;</span>,</span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_normal</span>()</span>
+<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a>)</span></code></pre></div>
 <p>Here, <code>resid_time</code> defines the ordering or lag variable
 within a residual-correlation block, and <code>resid_group</code>
 defines the independent blocks.</p>
@@ -811,14 +836,14 @@ settings.</p>
 <p>When you want an ordinary analysis-of-variance workflow, use
 <code>rtmb_lmer()</code> or <code>rtmb_glmer()</code> with
 <code>prior_flat()</code> and then call <code>classic()</code>.</p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>mdl_aov <span class="ot">&lt;-</span> <span class="fu">rtmb_lmer</span>(</span>
-<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>  y <span class="sc">~</span> cond <span class="sc">*</span> time <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
-<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
-<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_flat</span>()</span>
-<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>)</span>
-<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a></span>
-<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a>fit_aov <span class="ot">&lt;-</span> mdl_aov<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a><span class="fu">anova</span>(fit_aov)</span></code></pre></div>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>mdl_aov <span class="ot">&lt;-</span> <span class="fu">rtmb_lmer</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>  y <span class="sc">~</span> cond <span class="sc">*</span> time <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id),</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">prior_flat</span>()</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a>)</span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a></span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a>fit_aov <span class="ot">&lt;-</span> mdl_aov<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="fu">anova</span>(fit_aov)</span></code></pre></div>
 <pre class="text"><code>## Analysis of Variance Table
 ##           Df  Chisq Pr(&gt;Chisq)
 ## cond       1  5.812     0.0159
@@ -826,9 +851,9 @@ settings.</p>
 ## cond:time  2  6.134     0.0465</code></pre>
 <p>Estimated marginal means can be obtained with
 <code>lsmeans()</code>.</p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>emm <span class="ot">&lt;-</span> <span class="fu">lsmeans</span>(fit_aov, <span class="at">specs =</span> <span class="st">&quot;cond&quot;</span>)</span>
-<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a>emm</span>
-<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="fu">plot</span>(emm)</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>emm <span class="ot">&lt;-</span> <span class="fu">lsmeans</span>(fit_aov, <span class="at">specs =</span> <span class="st">&quot;cond&quot;</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>emm</span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a><span class="fu">plot</span>(emm)</span></code></pre></div>
 <pre class="text"><code>##  cond estimate    SE lower.CL upper.CL
 ##  0       3.21 0.082     3.05     3.37
 ##  1       3.48 0.084     3.32     3.65</code></pre>
@@ -840,7 +865,7 @@ system.</p>
 <h1>9. Inspecting Generated Code</h1>
 <p>Wrappers are convenient, but they still create
 <code>rtmb_code()</code> internally.</p>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>mdl<span class="sc">$</span><span class="fu">print_code</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>mdl<span class="sc">$</span><span class="fu">print_code</span>()</span></code></pre></div>
 <p>Use <code>print_code()</code> when you want to understand the exact
 likelihood, priors, random-effect declarations, transformed quantities,
 or generated quantities created by a wrapper.</p>
@@ -849,13 +874,13 @@ or generated quantities created by a wrapper.</p>
 <h1>10. Model Comparison</h1>
 <p>For Bayesian model comparison, fit with MCMC and use bridge
 sampling.</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>fit_full <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>fit_full<span class="sc">$</span><span class="fu">bridgesampling</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a>fit_full <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>fit_full<span class="sc">$</span><span class="fu">bridgesampling</span>()</span></code></pre></div>
 <pre class="text"><code>## Bridge Sampling Converged: LogML = -412.36 (Error = 0.0184, ESS = 91.2)</code></pre>
 <p>Bayes factors can be calculated by comparing against models with
 parameters fixed.</p>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>bf <span class="ot">&lt;-</span> fit_full<span class="sc">$</span><span class="fu">bayes_factor</span>(<span class="at">fixed =</span> <span class="fu">list</span>(<span class="st">&quot;b[talk]&quot;</span> <span class="ot">=</span> <span class="dv">0</span>))</span>
-<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a>bf</span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>bf <span class="ot">&lt;-</span> fit_full<span class="sc">$</span><span class="fu">bayes_factor</span>(<span class="at">fixed =</span> <span class="fu">list</span>(<span class="st">&quot;b[talk]&quot;</span> <span class="ot">=</span> <span class="dv">0</span>))</span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>bf</span></code></pre></div>
 <pre class="text"><code>## --- Bayes Factor Analysis (Bridge Sampling) ---
 ## Bayes Factor (BF12) : 18.42
 ## Log Bayes Factor    : 2.913

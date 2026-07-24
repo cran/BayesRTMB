@@ -22,6 +22,17 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # fit_map <- mdl$optimize()
 # fit_map
 
+## ----eval=FALSE---------------------------------------------------------------
+# y <- dat$y
+# x <- dat$x
+# group <- dat$group
+# 
+# mdl_from_env <- rtmb_glmer(
+#   y ~ x + (1 | group),
+#   family = "gaussian",
+#   prior = prior_normal()
+# )
+
 ## -----------------------------------------------------------------------------
 # fit_mcmc <- mdl$sample(
 #   sampling = 1000,

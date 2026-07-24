@@ -10,11 +10,11 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # y2 <- rnorm(30, mean = 1, sd = 1)
 # 
 # # Method passing vectors directly
-# mdl_ttest <- rtmb_ttest(y1, y2)
+# mdl_ttest <- rtmb_ttest(y1, y2, prior = prior_jzs())
 # 
 # # Method using formula format (when you have a dataframe)
 # # df <- data.frame(Y = c(y1, y2), group = rep(c("A", "B"), each = 30))
-# # mdl_ttest <- rtmb_ttest(Y ~ group, data = df)
+# # mdl_ttest <- rtmb_ttest(Y ~ group, data = df, prior = prior_jzs())
 # 
 # # MCMC estimation
 # fit_ttest <- mdl_ttest$sample()

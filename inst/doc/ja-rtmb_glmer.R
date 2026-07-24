@@ -51,6 +51,17 @@ knitr::opts_chunk$set(
 # fit_map$summary()
 # fit_map$random_effects
 
+## ----eval=FALSE---------------------------------------------------------------
+# y <- dat$y
+# x <- dat$x
+# group <- dat$group
+# 
+# mdl_env <- rtmb_glmer(
+#   y ~ x + (1 | group),
+#   family = "gaussian",
+#   prior = prior_normal()
+# )
+
 ## -----------------------------------------------------------------------------
 # mdl_int <- rtmb_glmer(
 #   y ~ x1 * x2 + (1 | group),

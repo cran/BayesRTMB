@@ -463,7 +463,6 @@ BayesRTMB では、事前分布がある場合は MAP 推定、flat prior
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>fit_map</span></code></pre></div>
 <pre class="text"><code>## Starting RTMB optimization...
 ## 
-## 
 ## Call:
 ## MAP Estimation via RTMB
 ## 
@@ -635,7 +634,6 @@ BayesRTMB では、事前分布がある場合は MAP 推定、flat prior
 ## Checking RTMB setup...
 ## Starting RTMB optimization...
 ## 
-## 
 ## Call:
 ## Classical estimation via ttest 
 ## 
@@ -656,7 +654,9 @@ BayesRTMB では、事前分布がある場合は MAP 推定、flat prior
 <div id="jzs-prior-で-bayes-factor-を計算する" class="section level1">
 <h1>9. JZS prior で Bayes factor を計算する</h1>
 <p>同じ t 検定でも、JZS prior を使うと、効果量 <code>delta</code> に
-Cauchy 事前分布を置いた Bayes factor を計算できます。</p>
+Cauchy 事前分布を置いた Bayes factor を計算できます。BayesRTMB
+では、残差標準偏差にも Jeffreys scale prior <span class="math inline">\(p(\sigma) \propto 1/\sigma\)</span>
+を適用します。等分散を仮定しない場合は、2群の標準偏差それぞれに適用されます。</p>
 <div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>mdl_t_jzs <span class="ot">&lt;-</span> <span class="fu">rtmb_ttest</span>(</span>
 <span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  sat <span class="sc">~</span> cond,</span>
 <span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>

@@ -437,11 +437,11 @@ calculation</strong>, in addition to standard t-tests.</p>
 <span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>y2 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="at">mean =</span> <span class="dv">1</span>, <span class="at">sd =</span> <span class="dv">1</span>)</span>
 <span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a></span>
 <span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co"># Method passing vectors directly</span></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>mdl_ttest <span class="ot">&lt;-</span> <span class="fu">rtmb_ttest</span>(y1, y2)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>mdl_ttest <span class="ot">&lt;-</span> <span class="fu">rtmb_ttest</span>(y1, y2, <span class="at">prior =</span> <span class="fu">prior_jzs</span>())</span>
 <span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co"># Method using formula format (when you have a dataframe)</span></span>
 <span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co"># df &lt;- data.frame(Y = c(y1, y2), group = rep(c(&quot;A&quot;, &quot;B&quot;), each = 30))</span></span>
-<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co"># mdl_ttest &lt;- rtmb_ttest(Y ~ group, data = df)</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co"># mdl_ttest &lt;- rtmb_ttest(Y ~ group, data = df, prior = prior_jzs())</span></span>
 <span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a></span>
 <span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co"># MCMC estimation</span></span>
 <span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>fit_ttest <span class="ot">&lt;-</span> mdl_ttest<span class="sc">$</span><span class="fu">sample</span>()</span>
@@ -466,24 +466,25 @@ the wrapper’s model into your own custom model.</p>
 ## 
 ## rtmb_code(
 ##   parameters = {
-##     mean = Dim(1)
+##     total_mean = Dim(1)
 ##     sd = Dim(1, lower = 0)
 ##     delta = Dim(1)
 ##   }, 
 ##   transform = {
 ##     diff &lt;- delta * sd
-##     mean0 &lt;- mean - diff/2
-##     mean1 &lt;- mean + diff/2
+##     mean0 &lt;- total_mean + diff/2
+##     mean1 &lt;- total_mean - diff/2
 ##   }, 
 ##   model = {
 ##     Y1 ~ normal(mean0, sd)
 ##     Y2 ~ normal(mean1, sd)
 ##     delta ~ cauchy(0, r)
-##     mean ~ normal(0, 10)
-##     sd ~ exponential(0.1)
-##   }, 
-##   &lt;environment&gt;
+##     lp &lt;- lp - log(sd)
+##   }
 ## )</code></pre>
+<p>The <code>lp &lt;- lp - log(sd)</code> term applies the Jeffreys
+scale prior <span class="math inline">\(p(\sigma) \propto
+1/\sigma\)</span> used by the JZS t-test.</p>
 </div>
 <div id="calculating-the-bayes-factor" class="section level3">
 <h3>Calculating the Bayes Factor</h3>
@@ -995,6 +996,10 @@ the following models are supported:</p>
 <li><strong>Graded Response Model (GRM)</strong>: Analysis of polytomous
 data (e.g., Likert scales).</li>
 </ul>
+<p>With <code>prior_normal()</code>, the default prior for a freely
+estimated discrimination parameter is
+<code>a ~ exponential(1 / 2)</code>, which has prior mean 2. Use
+<code>prior_normal(a_rate = ...)</code> to change its rate.</p>
 <p>Because IRT models are computationally demanding, it is highly
 effective to utilize the fast approximation via
 <code>variational()</code> or marginalize the ability parameters using
