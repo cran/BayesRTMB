@@ -40,10 +40,33 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # fit_lm$summary()
 
 ## ----eval=FALSE---------------------------------------------------------------
+# yrep <- fit_lm$posterior_predict(draws = 100, seed = 123)
+# fit_lm$pp_check(type = "auto", draws = 100, seed = 123)
+# fit_lm$pp_check(stat = mean, draws = 100, seed = 123)
+
+## ----eval=FALSE---------------------------------------------------------------
+# fit_lm$pp_check(x = "talk", draws = 100, seed = 123)
+# fit_lm$pp_check(x = ".fitted", draws = 100, seed = 123)
+
+## ----eval=FALSE---------------------------------------------------------------
+# fit_lmer$pp_check(random = "conditional")
+# fit_lmer$pp_check(random = "population")
+# fit_lmer$pp_check(random = "simulate")
+
+## ----eval=FALSE---------------------------------------------------------------
+# mdl_lm_std <- rtmb_lm(
+#   sat ~ talk * perf,
+#   data = debate,
+#   std = TRUE
+# )
+# fit_lm_std <- mdl_lm_std$sample()
+# fit_lm_std$summary()
+
+## ----eval=FALSE---------------------------------------------------------------
 # # Create a model using weakly informative priors (assuming sat ranges from 1 to 5)
 # mdl_lm_weak <- rtmb_lm(sat ~ talk + skill,
 #   data = debate,
-#   use_weak_info = TRUE,
+#   prior = prior_weak(),
 #   y_range = c(1, 5)
 # )
 # mdl_lm_weak$print_code()

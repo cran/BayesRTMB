@@ -19,8 +19,8 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # 
 # code <- rtmb_code(
 #   setup = {
-#     Y <- sat
-#     X <- talk
+#     Y <- .data$sat
+#     X <- .data$talk
 # 
 #     center <- function(x) x - mean(x)
 #     X_c <- center(X)
@@ -95,6 +95,12 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # fit_mcmc$summary()
 # fit_mcmc$diagnose()
 # fit_mcmc$rhat_summary()
+
+## -----------------------------------------------------------------------------
+# draw_array <- fit_mcmc$draws(pars = "b")
+# 
+# summary_mcmc(draw_array)
+# summary_mcmc(draw_array, chains = 1:2, max_rows = NULL)
 
 ## -----------------------------------------------------------------------------
 # fit_mcmc$transformed_draws()

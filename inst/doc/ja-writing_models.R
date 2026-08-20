@@ -52,10 +52,26 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 
 ## -----------------------------------------------------------------------------
 # setup = {
+#   # data = list(Y = y, X = x) とした場合
+#   Y <- as.numeric(.data$Y)
+#   X <- as.matrix(.data$X)
 #   N <- length(Y)
 #   P <- ncol(X)
 #   X_mean <- apply(X, 2, mean)
 #   X_sd <- apply(X, 2, sd)
+# }
+
+## -----------------------------------------------------------------------------
+# setup = {
+#   Y <- as.matrix(.data)
+#   N <- nrow(Y)
+#   P <- ncol(Y)
+# }
+
+## -----------------------------------------------------------------------------
+# setup = {
+#   x_gmc <- center_grand_mean(.data$x)
+#   x_cwc <- center_within_cluster(.data$x, .data$group)
 # }
 
 ## -----------------------------------------------------------------------------
@@ -222,6 +238,27 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # 
 # fit_vb <- mdl_exgaussian$variational()
 # fit_vb
+
+## ----eval=FALSE---------------------------------------------------------------
+# predict_exgaussian <- rtmb_code(
+#   generate = {
+#     y_rep <- rnorm(length(Y), mu, sigma) + rexp(length(Y), rate = lambda)
+#     report(y_rep)
+#   }
+# )
+# 
+# yrep <- fit_mcmc$posterior_predict(
+#   code = predict_exgaussian,
+#   draws = 100,
+#   seed = 123
+# )
+# fit_mcmc$pp_check(
+#   code = predict_exgaussian,
+#   observed = "Y",
+#   type = "auto",
+#   draws = 100,
+#   seed = 123
+# )
 
 ## -----------------------------------------------------------------------------
 # data(debate)

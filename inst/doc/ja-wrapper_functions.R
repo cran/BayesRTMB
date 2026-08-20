@@ -13,6 +13,15 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # fit_cl   <- mdl$classic()
 
 ## -----------------------------------------------------------------------------
+# mdl_std <- rtmb_lm(
+#   sat ~ talk * perf,
+#   data = debate,
+#   std = TRUE
+# )
+# fit_std <- mdl_std$sample()
+# fit_std$summary()
+
+## -----------------------------------------------------------------------------
 # mdl <- rtmb_lm(sat ~ talk * perf, data = debate)
 # fit <- mdl$sample()
 # fit$summary()
@@ -24,6 +33,20 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 ## -----------------------------------------------------------------------------
 # fit <- mdl$classic()
 # fit$summary()
+
+## -----------------------------------------------------------------------------
+# yrep <- fit$posterior_predict(draws = 100, seed = 123)
+# fit$pp_check(type = "auto", draws = 100, seed = 123)
+# fit$pp_check(stat = mean, draws = 100, seed = 123)
+
+## -----------------------------------------------------------------------------
+# fit$pp_check(x = "talk", draws = 100, seed = 123)
+# fit$pp_check(x = ".fitted", draws = 100, seed = 123)
+
+## -----------------------------------------------------------------------------
+# fit_lmer$pp_check(random = "conditional")
+# fit_lmer$pp_check(random = "population")
+# fit_lmer$pp_check(random = "simulate")
 
 ## -----------------------------------------------------------------------------
 # rtmb_corr(cbind(sat, perf), data = debate)$classic()

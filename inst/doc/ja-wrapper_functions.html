@@ -344,6 +344,7 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <li><a href="#ラッパー関数とは" id="toc-ラッパー関数とは">ラッパー関数とは</a></li>
 <li><a href="#ラッパー関数一覧" id="toc-ラッパー関数一覧">ラッパー関数一覧</a></li>
 <li><a href="#推定のイメージ" id="toc-推定のイメージ">推定のイメージ</a></li>
+<li><a href="#事後予測チェック" id="toc-事後予測チェック">事後予測チェック</a></li>
 <li><a href="#頻度主義的分析" id="toc-頻度主義的分析">頻度主義的分析</a>
 <ul>
 <li><a href="#s3メソッド" id="toc-s3メソッド">S3メソッド</a></li>
@@ -481,27 +482,70 @@ MCMC、MAP推定、変分推論、そして頻度主義的分析を切り替え�
 <code>a ~ exponential(1 / 2)</code>、すなわち平均2の指数事前分布が使われます。
 rateを変更する場合は <code>prior_normal(a_rate = ...)</code>
 と指定します。</p>
+<p>回帰系ラッパーでは、<code>std = TRUE</code>
+を指定すると、固定効果の標準化係数が <code>b_std</code>
+として追加されます。Gaussianモデルではデザイン行列の各列と応答変数の標準偏差を使い、それ以外のfamilyでは各列の標準偏差だけを使うため、係数はlink尺度に残ります。factorや交互作用から作られた列も対象です。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>mdl_std <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  sat <span class="sc">~</span> talk <span class="sc">*</span> perf,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">std =</span> <span class="cn">TRUE</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>fit_std <span class="ot">&lt;-</span> mdl_std<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>fit_std<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
 </div>
 <div id="推定のイメージ" class="section level1">
 <h1>推定のイメージ</h1>
 <p>ラッパー関数でモデルを作ったあとは、メソッドを選んで推定します。</p>
 <p>MCMC を使う場合は <code>sample()</code> です。</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>mdl <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(sat <span class="sc">~</span> talk <span class="sc">*</span> perf, <span class="at">data =</span> debate)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>mdl <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(sat <span class="sc">~</span> talk <span class="sc">*</span> perf, <span class="at">data =</span> debate)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
 <p>MAP推定を使う場合は <code>optimize()</code> です。</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>()</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
-<p>頻度主義的分析を使う場合は <code>classic()</code> です。</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">classic</span>()</span>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>()</span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
+<p>頻度主義的分析を使う場合は <code>classic()</code> です。</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
 <p>このように、モデルの書き方は同じで、推定方法だけを切り替えられます。</p>
+</div>
+<div id="事後予測チェック" class="section level1">
+<h1>事後予測チェック</h1>
+<p>回帰系ラッパーのMAP、MCMC、変分推論の結果では、事後予測データを直接生成できます。
+<code>type = &quot;auto&quot;</code> は、観測モデルが <code>_lpdf</code>
+なら密度、<code>_lpmf</code> なら棒グラフを使います。
+MCMCと変分推論では事後標本を使います。サンプリング型の標準誤差を保存していない
+MAPでは、MAP点に条件づけて複製データを生成します。</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>yrep <span class="ot">&lt;-</span> fit<span class="sc">$</span><span class="fu">posterior_predict</span>(<span class="at">draws =</span> <span class="dv">100</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">pp_check</span>(<span class="at">type =</span> <span class="st">&quot;auto&quot;</span>, <span class="at">draws =</span> <span class="dv">100</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">pp_check</span>(<span class="at">stat =</span> mean, <span class="at">draws =</span> <span class="dv">100</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span></code></pre></div>
+<p><code>x</code>
+にモデルデータの列名、または観測数と同じ長さのベクトルを指定すると、
+散布図形式のチェックになります。観測値と、事後予測平均および95%事後予測区間を
+同じ図に表示します。予測にはモデル内のすべての項が使われ、<code>x</code>
+は横軸だけを選びます。</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">pp_check</span>(<span class="at">x =</span> <span class="st">&quot;talk&quot;</span>, <span class="at">draws =</span> <span class="dv">100</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">pp_check</span>(<span class="at">x =</span> <span class="st">&quot;.fitted&quot;</span>, <span class="at">draws =</span> <span class="dv">100</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span></code></pre></div>
+<p>予約値 <code>x = &quot;.fitted&quot;</code>
+を指定すると、各観測の事後予測平均を横軸に置きます。
+モデル全体のキャリブレーションを確認するための表示になり、45度線も追加されます。
+散布図の凡例は自動配置され、<code>legend_position</code>、<code>legend_cex</code>、または
+<code>show_legend = FALSE</code> で調整できます。
+予測区間はデフォルトで95%であり、<code>interval</code>
+で変更できます。</p>
+<p>階層モデルでは <code>random</code>
+で予測水準を選びます。<code>&quot;conditional&quot;</code> は推定された
+集団効果を使い、<code>&quot;population&quot;</code>
+は集団効果を除き、<code>&quot;simulate&quot;</code> は各事後標本から
+新しい集団効果を生成します。</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>fit_lmer<span class="sc">$</span><span class="fu">pp_check</span>(<span class="at">random =</span> <span class="st">&quot;conditional&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>fit_lmer<span class="sc">$</span><span class="fu">pp_check</span>(<span class="at">random =</span> <span class="st">&quot;population&quot;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>fit_lmer<span class="sc">$</span><span class="fu">pp_check</span>(<span class="at">random =</span> <span class="st">&quot;simulate&quot;</span>)</span></code></pre></div>
 </div>
 <div id="頻度主義的分析" class="section level1">
 <h1>頻度主義的分析</h1>
 <p><code>classic()</code> は、BayesRTMB
 のラッパー関数を頻度主義的な分析として使うためのメソッドです。</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">rtmb_corr</span>(<span class="fu">cbind</span>(sat, perf), <span class="at">data =</span> debate)<span class="sc">$</span><span class="fu">classic</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">rtmb_corr</span>(<span class="fu">cbind</span>(sat, perf), <span class="at">data =</span> debate)<span class="sc">$</span><span class="fu">classic</span>()</span></code></pre></div>
 <p><code>rtmb_corr()</code> のデフォルトは
 <code>method = &quot;pearson&quot;</code> なので、<code>classic()</code> は
 <code>cor.test()</code> と同じ Pearson 相関の結果を返します。</p>
@@ -512,16 +556,16 @@ rateを変更する場合は <code>prior_normal(a_rate = ...)</code>
 ##           Estimate Std. Error Lower 95% Upper 95%  df t value     Pr    
 ## corr[rho]  0.29742         NA   0.19059   0.39728 298 5.37755 &lt;.0001 ***</code></pre>
 <p>統制変数を入れた場合は、共変量だけを統制した偏相関になります。</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">rtmb_corr</span>(<span class="fu">cbind</span>(sat, perf),</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>          <span class="at">data =</span> debate,</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>          <span class="at">covariates =</span> <span class="sc">~</span> skill)<span class="sc">$</span><span class="fu">classic</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">rtmb_corr</span>(<span class="fu">cbind</span>(sat, perf),</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>          <span class="at">data =</span> debate,</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>          <span class="at">covariates =</span> <span class="sc">~</span> skill)<span class="sc">$</span><span class="fu">classic</span>()</span></code></pre></div>
 <pre class="text"><code>##           Estimate Std. Error Lower 95% Upper 95%  df t value     Pr    
 ## pcorr[rho]  0.29604         NA   0.18896   0.39617 297 5.34134 &lt;.0001 ***</code></pre>
 <p><code>method = &quot;spearman&quot;</code> を指定すると Spearman
 相関を使います。<code>method = &quot;reml&quot;</code> を指定すると、RTMB
 のREML推定に基づく相関モデルとして推定されます。</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">rtmb_corr</span>(<span class="fu">cbind</span>(sat, perf), <span class="at">data =</span> debate, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>)<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">rtmb_corr</span>(<span class="fu">cbind</span>(sat, perf), <span class="at">data =</span> debate, <span class="at">method =</span> <span class="st">&quot;reml&quot;</span>)<span class="sc">$</span><span class="fu">classic</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">rtmb_corr</span>(<span class="fu">cbind</span>(sat, perf), <span class="at">data =</span> debate, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>)<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">rtmb_corr</span>(<span class="fu">cbind</span>(sat, perf), <span class="at">data =</span> debate, <span class="at">method =</span> <span class="st">&quot;reml&quot;</span>)<span class="sc">$</span><span class="fu">classic</span>()</span></code></pre></div>
 <div id="s3メソッド" class="section level2">
 <h2>S3メソッド</h2>
 <p><code>classic()</code> の結果は <code>Classic_Fit</code>
@@ -529,8 +573,8 @@ rateを変更する場合は <code>prior_normal(a_rate = ...)</code>
 などのS3メソッドを使えます。</p>
 <p>クロス表分析では、1つの対象に対して <code>anova()</code>
 を使うと、独立性の検定を表示できます。</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>fit_tab <span class="ot">&lt;-</span> <span class="fu">rtmb_table</span>(skill, cond, <span class="at">data =</span> debate)<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">anova</span>(fit_tab)</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>fit_tab <span class="ot">&lt;-</span> <span class="fu">rtmb_table</span>(skill, cond, <span class="at">data =</span> debate)<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">anova</span>(fit_tab)</span></code></pre></div>
 <pre class="text"><code>## Contingency Table Analysis Tests
 ## - 
 ##                                        X-squared df p-value
@@ -540,22 +584,22 @@ rateを変更する場合は <code>prior_normal(a_rate = ...)</code>
 ## p-value =  0.54310 </code></pre>
 <p>複数のモデルを比較する場合は、<code>anova(fit1, fit2)</code>
 と書けます。たとえば、因子分析で因子数の異なるモデルを比較できます。</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">data</span>(BigFive)</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>items <span class="ot">&lt;-</span> BigFive[, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>]</span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>fit_fa1 <span class="ot">&lt;-</span> <span class="fu">rtmb_fa</span>(items, <span class="at">nfactors =</span> <span class="dv">1</span>)<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>fit_fa2 <span class="ot">&lt;-</span> <span class="fu">rtmb_fa</span>(items, <span class="at">nfactors =</span> <span class="dv">2</span>)<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a></span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="fu">anova</span>(fit_fa1, fit_fa2)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">data</span>(BigFive)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>items <span class="ot">&lt;-</span> BigFive[, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>]</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>fit_fa1 <span class="ot">&lt;-</span> <span class="fu">rtmb_fa</span>(items, <span class="at">nfactors =</span> <span class="dv">1</span>)<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>fit_fa2 <span class="ot">&lt;-</span> <span class="fu">rtmb_fa</span>(items, <span class="at">nfactors =</span> <span class="dv">2</span>)<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="fu">anova</span>(fit_fa1, fit_fa2)</span></code></pre></div>
 <pre class="text"><code>## Likelihood Ratio Tests
 ##    Model Df  logLik    AIC    BIC  Chisq Chi Df Pr(&gt;Chisq)
 ## fit_fa1 30 -2485.5 5030.9 4970.9     NA     NA         NA
 ## fit_fa2 40 -2440.4 4960.9 4880.9 90.089     10 5.1421e-15</code></pre>
 <p><code>AIC()</code> や <code>BIC()</code> も同じように使えます。</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">AIC_1 =</span> <span class="fu">AIC</span>(fit_fa1),</span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="at">AIC_2 =</span> <span class="fu">AIC</span>(fit_fa2),</span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">BIC_1 =</span> <span class="fu">BIC</span>(fit_fa1),</span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="at">BIC_2 =</span> <span class="fu">BIC</span>(fit_fa2))</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">AIC_1 =</span> <span class="fu">AIC</span>(fit_fa1),</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="at">AIC_2 =</span> <span class="fu">AIC</span>(fit_fa2),</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>  <span class="at">BIC_1 =</span> <span class="fu">BIC</span>(fit_fa1),</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>  <span class="at">BIC_2 =</span> <span class="fu">BIC</span>(fit_fa2))</span></code></pre></div>
 <pre class="text"><code>##    AIC_1    AIC_2    BIC_1    BIC_2 
 ## 5030.942 4960.853 4970.942 4880.853</code></pre>
 </div>
@@ -566,12 +610,14 @@ rateを変更する場合は <code>prior_normal(a_rate = ...)</code>
 <code>rtmb_code()</code>
 に展開されています。どのようなモデルが生成されたかは
 <code>print_code()</code> で確認できます。</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>mdl <span class="ot">&lt;-</span> <span class="fu">rtmb_ttest</span>(sat <span class="sc">~</span> cond, <span class="at">data =</span> debate)</span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>mdl<span class="sc">$</span><span class="fu">print_code</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>mdl <span class="ot">&lt;-</span> <span class="fu">rtmb_ttest</span>(sat <span class="sc">~</span> cond, <span class="at">data =</span> debate)</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>mdl<span class="sc">$</span><span class="fu">print_code</span>()</span></code></pre></div>
 <pre class="text"><code>## === RTMB Model Code ===
 ## 
 ## rtmb_code(
 ##   setup = {
+##     Y &lt;- as.numeric(.data$response)
+##     G &lt;- as.integer(.data$group)
 ##     Y1 &lt;- as.numeric(na.omit(Y[G == 1]))
 ##     Y2 &lt;- as.numeric(na.omit(Y[G == 2]))
 ##   }, 
@@ -603,13 +649,13 @@ t検定に対応し、2群で共通の標準偏差を推定します。<code>var
 のラッパーで交互作用を含むモデルを推定した場合は、<code>conditional_effects()</code>
 や <code>simple_effects()</code>
 を使って、予測値や単純効果を確認できます。</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>mdl_int <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(sat <span class="sc">~</span> talk <span class="sc">*</span> perf, <span class="at">data =</span> debate)</span>
-<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>fit_int <span class="ot">&lt;-</span> mdl_int<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a></span>
-<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>ce <span class="ot">&lt;-</span> <span class="fu">conditional_effects</span>(fit_int, <span class="at">effect =</span> <span class="st">&quot;talk:perf&quot;</span>)</span>
-<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="fu">plot</span>(ce)</span>
-<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a></span>
-<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="fu">simple_effects</span>(fit_int, <span class="at">effect =</span> <span class="st">&quot;talk:perf&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>mdl_int <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(sat <span class="sc">~</span> talk <span class="sc">*</span> perf, <span class="at">data =</span> debate)</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>fit_int <span class="ot">&lt;-</span> mdl_int<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>ce <span class="ot">&lt;-</span> <span class="fu">conditional_effects</span>(fit_int, <span class="at">effect =</span> <span class="st">&quot;talk:perf&quot;</span>)</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a><span class="fu">plot</span>(ce)</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a></span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a><span class="fu">simple_effects</span>(fit_int, <span class="at">effect =</span> <span class="st">&quot;talk:perf&quot;</span>)</span></code></pre></div>
 <p>MCMC fit では事後サンプルに基づいて区間を計算します。MAP fit や
 classic fit
 でも、標準誤差やシミュレーションに基づく不確実性が利用できる場合には、同じ関数で条件付き効果や単純効果を確認できます。</p>
@@ -688,27 +734,27 @@ classic fit
 <h3>分析例：因子分析における完全情報最尤法（FIML）</h3>
 <p>データに一部の欠損が含まれている場合、<code>missing = &quot;fiml&quot;</code>
 を指定することで、一部しか回答していない参加者も含めた全データを用いて因子負荷量を頑健に推定できます。</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">data</span>(BigFive)</span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="co"># 意図的にランダムな欠損を生成</span></span>
-<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
-<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>BigFive_miss <span class="ot">&lt;-</span> BigFive</span>
-<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="cf">for</span> (col <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(BigFive_miss)) {</span>
-<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>  BigFive_miss[<span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(BigFive_miss), <span class="dv">10</span>), col] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
-<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>}</span>
-<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a></span>
-<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co"># FIMLによる探索的因子分析</span></span>
-<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>mdl_fa <span class="ot">&lt;-</span> <span class="fu">rtmb_fa</span>(BigFive_miss, <span class="at">nfactors =</span> <span class="dv">5</span>, <span class="at">missing =</span> <span class="st">&quot;fiml&quot;</span>)</span>
-<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a>fit_fa <span class="ot">&lt;-</span> mdl_fa<span class="sc">$</span><span class="fu">optimize</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">data</span>(BigFive)</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a><span class="co"># 意図的にランダムな欠損を生成</span></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>BigFive_miss <span class="ot">&lt;-</span> BigFive</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a><span class="cf">for</span> (col <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(BigFive_miss)) {</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>  BigFive_miss[<span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(BigFive_miss), <span class="dv">10</span>), col] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a>}</span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a><span class="co"># FIMLによる探索的因子分析</span></span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a>mdl_fa <span class="ot">&lt;-</span> <span class="fu">rtmb_fa</span>(BigFive_miss, <span class="at">nfactors =</span> <span class="dv">5</span>, <span class="at">missing =</span> <span class="st">&quot;fiml&quot;</span>)</span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a>fit_fa <span class="ot">&lt;-</span> mdl_fa<span class="sc">$</span><span class="fu">optimize</span>()</span></code></pre></div>
 </div>
 <div id="分析例相関分析におけるペアワイズ削除pairwise" class="section level3">
 <h3>分析例：相関分析におけるペアワイズ削除（Pairwise）</h3>
 <p>R標準の <code>cor()</code> や <code>cor.test()</code>
 のペアワイズ削除の挙動と一致させたい場合は、<code>missing = &quot;pairwise&quot;</code>
 を指定して <code>classic()</code> を実行します。</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="co"># ペアワイズ削除による古典的相関分析</span></span>
-<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>mdl_corr <span class="ot">&lt;-</span> <span class="fu">rtmb_corr</span>(BigFive_miss[, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="at">method =</span> <span class="st">&quot;pearson&quot;</span>, <span class="at">missing =</span> <span class="st">&quot;pairwise&quot;</span>)</span>
-<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>fit_corr <span class="ot">&lt;-</span> mdl_corr<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>fit_corr<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="co"># ペアワイズ削除による古典的相関分析</span></span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>mdl_corr <span class="ot">&lt;-</span> <span class="fu">rtmb_corr</span>(BigFive_miss[, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="at">method =</span> <span class="st">&quot;pearson&quot;</span>, <span class="at">missing =</span> <span class="st">&quot;pairwise&quot;</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>fit_corr <span class="ot">&lt;-</span> mdl_corr<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>fit_corr<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
 <hr />
 </div>
 </div>

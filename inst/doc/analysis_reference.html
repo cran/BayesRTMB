@@ -377,7 +377,11 @@ Estimation Methods</a></li>
 Methods</a></li>
 <li><a href="#draws" id="toc-draws">4.2 <code>draws()</code></a></li>
 <li><a href="#summary-and-diagnose" id="toc-summary-and-diagnose">4.3
-<code>summary()</code> And <code>diagnose()</code></a></li>
+<code>summary()</code> And <code>diagnose()</code></a>
+<ul>
+<li><a href="#summarizing-a-standalone-mcmc-array" id="toc-summarizing-a-standalone-mcmc-array">Summarizing A Standalone
+MCMC Array</a></li>
+</ul></li>
 <li><a href="#transformed_draws-and-generated_quantities" id="toc-transformed_draws-and-generated_quantities">4.4
 <code>transformed_draws()</code> And
 <code>generated_quantities()</code></a></li>
@@ -692,8 +696,8 @@ new users, it is often clearest to pass a data frame as
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="fu">rtmb_code</span>(</span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">setup =</span> {</span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>    Y <span class="ot">&lt;-</span> sat</span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>    X <span class="ot">&lt;-</span> talk</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>    Y <span class="ot">&lt;-</span> .data<span class="sc">$</span>sat</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>    X <span class="ot">&lt;-</span> .data<span class="sc">$</span>talk</span>
 <span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a></span>
 <span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>    center <span class="ot">&lt;-</span> <span class="cf">function</span>(x) x <span class="sc">-</span> <span class="fu">mean</span>(x)</span>
 <span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>    X_c <span class="ot">&lt;-</span> <span class="fu">center</span>(X)</span>
@@ -718,8 +722,10 @@ new users, it is often clearest to pass a data frame as
 <span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a>  <span class="at">data =</span> df,</span>
 <span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a>  <span class="at">code =</span> code</span>
 <span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a>)</span></code></pre></div>
-<p>In this example, <code>data = df</code> makes <code>df$sat</code> and
-<code>df$talk</code> available inside <code>setup</code>. The
+<p>In this example, <code>data = df</code> makes the original data frame
+available as <code>.data</code>, so <code>.data$sat</code> and
+<code>.data$talk</code> can be connected explicitly to model variables.
+Data-frame columns also remain available directly by name. The
 <code>setup</code> block is the place for preprocessing that should be
 decided once before model evaluation, such as handling missing data,
 creating indexes, building design matrices, and defining helper
@@ -1158,14 +1164,28 @@ avoid unnecessary memory use.</p>
 <li>Maximum treedepth hits.</li>
 <li>Metric adaptation and positive-definite fallback messages.</li>
 </ul>
+<div id="summarizing-a-standalone-mcmc-array" class="section level3">
+<h3>Summarizing A Standalone MCMC Array</h3>
+<p><code>summary_mcmc()</code> applies the same summary columns and
+print format to an ordinary numeric array arranged as iterations by
+chains by variables. It does not require a <code>MCMC_Fit</code> object
+or a class from another MCMC package.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>draw_array <span class="ot">&lt;-</span> fit_mcmc<span class="sc">$</span><span class="fu">draws</span>(<span class="at">pars =</span> <span class="st">&quot;b&quot;</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="fu">summary_mcmc</span>(draw_array)</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="fu">summary_mcmc</span>(draw_array, <span class="at">chains =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">max_rows =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<p>Use <code>pars</code> to select full variable names such as
+<code>&quot;b[1]&quot;</code>, or a base name such as <code>&quot;b&quot;</code>. Prefix a
+name with <code>&quot;-&quot;</code> to exclude it.</p>
+</div>
 </div>
 <div id="transformed_draws-and-generated_quantities" class="section level2">
 <h2>4.4 <code>transformed_draws()</code> And
 <code>generated_quantities()</code></h2>
 <p>Use these methods when you want derived quantities for each posterior
 draw.</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">transformed_draws</span>()</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">generated_quantities</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">transformed_draws</span>()</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">generated_quantities</span>()</span></code></pre></div>
 <p>If a <code>generate</code> block contains <code>log_lik</code>,
 <code>generated_quantities()</code> is the basis for WAIC and related
 pointwise predictive criteria.</p>
@@ -1174,10 +1194,10 @@ pointwise predictive criteria.</p>
 <h2>4.5 Bridge Sampling And Bayes Factors</h2>
 <p>Bayes factors compare two fitted models. In BayesRTMB, Bayes factors
 are usually computed from MCMC fits.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>fit_full <span class="ot">&lt;-</span> mdl_full<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>fit_null <span class="ot">&lt;-</span> mdl_null<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>fit_full<span class="sc">$</span><span class="fu">bayes_factor</span>(fit_null)</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>fit_full <span class="ot">&lt;-</span> mdl_full<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>fit_null <span class="ot">&lt;-</span> mdl_null<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>fit_full<span class="sc">$</span><span class="fu">bayes_factor</span>(fit_null)</span></code></pre></div>
 <p>When comparing models, use the same data and compatible priors, and
 check MCMC diagnostics for both models. Bayes factors are sensitive to
 the prior on parameters that differ between models.</p>
@@ -1187,20 +1207,20 @@ the prior on parameters that differ between models.</p>
 <p>To compute WAIC, the model must provide pointwise log-likelihood
 values. For wrappers, set <code>WAIC = TRUE</code> when creating the
 model.</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>mdl <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(</span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  sat <span class="sc">~</span> talk <span class="sc">*</span> perf,</span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="at">WAIC =</span> <span class="cn">TRUE</span></span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>)</span>
-<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a></span>
-<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">WAIC</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>mdl <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  sat <span class="sc">~</span> talk <span class="sc">*</span> perf,</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="at">WAIC =</span> <span class="cn">TRUE</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>)</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">WAIC</span>()</span></code></pre></div>
 <p>For custom models, return or report <code>log_lik</code> in the
 <code>generate</code> block.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>generate <span class="ot">=</span> {</span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  log_lik <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y, mu, sigma, <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="fu">report</span>(log_lik)</span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>generate <span class="ot">=</span> {</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  log_lik <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y, mu, sigma, <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="fu">report</span>(log_lik)</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 </div>
 <div id="map-fit" class="section level1">
@@ -1208,7 +1228,7 @@ model.</p>
 <p><code>MAP_Fit</code> is returned by <code>optimize()</code>. It is
 useful for fast point estimation, initial-value search, profiling, and
 constrained/fixed-parameter workflows.</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">num_estimate =</span> <span class="dv">10</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">num_estimate =</span> <span class="dv">10</span>)</span></code></pre></div>
 <div id="main-methods-1" class="section level2">
 <h2>5.1 Main Methods</h2>
 <table>
@@ -1258,26 +1278,26 @@ constrained/fixed-parameter workflows.</p>
 <h2>5.2 <code>num_estimate</code> And The Best Run</h2>
 <p>Optimization can be sensitive to initial values. Use multiple starts
 with <code>num_estimate</code>.</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">num_estimate =</span> <span class="dv">20</span>)</span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>fit_map<span class="sc">$</span><span class="fu">diagnose</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">num_estimate =</span> <span class="dv">20</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>fit_map<span class="sc">$</span><span class="fu">diagnose</span>()</span></code></pre></div>
 <p>BayesRTMB keeps optimization history and selects the best run
 according to the objective value and convergence status.</p>
 </div>
 <div id="using-optimization-results-as-initial-or-fixed-values" class="section level2">
 <h2>5.3 Using Optimization Results As Initial Or Fixed Values</h2>
 <p>MAP estimates can be reused as initial values for MCMC.</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>init <span class="ot">&lt;-</span> fit_map<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>fit_mcmc <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>(<span class="at">init =</span> init)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>init <span class="ot">&lt;-</span> fit_map<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>fit_mcmc <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>(<span class="at">init =</span> init)</span></code></pre></div>
 <p>They can also be used to construct fixed models.</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>est <span class="ot">&lt;-</span> fit_map<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>mdl_fixed <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">fixed_model</span>(<span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">b =</span> est<span class="sc">$</span>b))</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>est <span class="ot">&lt;-</span> fit_map<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>mdl_fixed <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">fixed_model</span>(<span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">b =</span> est<span class="sc">$</span>b))</span></code></pre></div>
 </div>
 <div id="profile" class="section level2">
 <h2>5.4 <code>profile()</code></h2>
 <p><code>profile()</code> evaluates the objective around selected
 parameters. It is useful for checking local curvature, asymmetric
 uncertainty, and non-quadratic likelihood shape.</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>fit_map<span class="sc">$</span><span class="fu">profile</span>(<span class="at">pars =</span> <span class="st">&quot;b&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>fit_map<span class="sc">$</span><span class="fu">profile</span>(<span class="at">pars =</span> <span class="st">&quot;b&quot;</span>)</span></code></pre></div>
 </div>
 <div id="waic-for-map-fits" class="section level2">
 <h2>5.5 WAIC For MAP Fits</h2>
@@ -1292,7 +1312,7 @@ interpreted as an approximation.</p>
 <p><code>VB_Fit</code> is returned by <code>variational()</code>. It
 approximates the posterior distribution and is useful for exploring
 larger models or preparing MCMC.</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>fit_vb <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">variational</span>(<span class="at">iter =</span> <span class="dv">3000</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>fit_vb <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">variational</span>(<span class="at">iter =</span> <span class="dv">3000</span>)</span></code></pre></div>
 <div id="main-methods-2" class="section level2">
 <h2>6.1 Main Methods</h2>
 <table>
@@ -1338,20 +1358,20 @@ larger models or preparing MCMC.</p>
 <h2>6.2 <code>num_estimate</code> And Best Estimate</h2>
 <p>VB can run several independent estimates and select the best
 ELBO.</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>fit_vb <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">variational</span>(<span class="at">num_estimate =</span> <span class="dv">10</span>)</span>
-<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">plot_elbo</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>fit_vb <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">variational</span>(<span class="at">num_estimate =</span> <span class="dv">10</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">plot_elbo</span>()</span></code></pre></div>
 <p>By default, <code>EAP()</code> and <code>MAP()</code> use the best
 estimate.</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">EAP</span>()</span>
-<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">EAP</span>(<span class="at">chains =</span> <span class="dv">1</span>)</span>
-<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">EAP</span>(<span class="at">best_chains =</span> <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">EAP</span>()</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">EAP</span>(<span class="at">chains =</span> <span class="dv">1</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">EAP</span>(<span class="at">best_chains =</span> <span class="dv">2</span>)</span></code></pre></div>
 </div>
 <div id="checking-convergence-with-plot_elbo" class="section level2">
 <h2>6.3 Checking Convergence With <code>plot_elbo()</code></h2>
 <p>Use <code>plot_elbo()</code> to check whether the ELBO has
 stabilized.</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">plot_elbo</span>()</span>
-<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">diagnose</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">plot_elbo</span>()</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">diagnose</span>()</span></code></pre></div>
 <p>If the ELBO remains unstable, increase <code>iter</code>, try
 different initial values, or use VB only as an exploratory tool before
 MCMC.</p>
@@ -1368,9 +1388,9 @@ for final reporting when feasible.</p>
 <p><code>Classic_Fit</code> is returned by <code>classic()</code>. It
 provides frequentist-style output for supported wrapper models,
 especially flat-prior models.</p>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>mdl <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(sat <span class="sc">~</span> talk <span class="sc">*</span> perf, <span class="at">data =</span> debate)</span>
-<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>fit_classic <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>fit_classic<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>mdl <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(sat <span class="sc">~</span> talk <span class="sc">*</span> perf, <span class="at">data =</span> debate)</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>fit_classic <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>fit_classic<span class="sc">$</span><span class="fu">summary</span>()</span></code></pre></div>
 <div id="main-methods-3" class="section level2">
 <h2>7.1 Main Methods</h2>
 <table>
@@ -1415,16 +1435,16 @@ especially flat-prior models.</p>
 <div id="anova" class="section level2">
 <h2>7.2 ANOVA</h2>
 <p>Use <code>anova()</code> for supported classic fits.</p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>fit1 <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(sat <span class="sc">~</span> talk, <span class="at">data =</span> debate)<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(sat <span class="sc">~</span> talk <span class="sc">*</span> perf, <span class="at">data =</span> debate)<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a></span>
-<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a><span class="fu">anova</span>(fit1, fit2)</span></code></pre></div>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>fit1 <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(sat <span class="sc">~</span> talk, <span class="at">data =</span> debate)<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(sat <span class="sc">~</span> talk <span class="sc">*</span> perf, <span class="at">data =</span> debate)<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a></span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a><span class="fu">anova</span>(fit1, fit2)</span></code></pre></div>
 </div>
 <div id="aic-bic-and-loglik" class="section level2">
 <h2>7.3 AIC, BIC, And <code>logLik</code></h2>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="fu">AIC</span>(fit_classic)</span>
-<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a><span class="fu">BIC</span>(fit_classic)</span>
-<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a><span class="fu">logLik</span>(fit_classic)</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">AIC</span>(fit_classic)</span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a><span class="fu">BIC</span>(fit_classic)</span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="fu">logLik</span>(fit_classic)</span></code></pre></div>
 <p>These criteria are most natural for classic/MAP likelihood-based
 fits. For Bayesian predictive comparison, use WAIC or posterior
 predictive checks.</p>
@@ -1433,18 +1453,18 @@ predictive checks.</p>
 <h2>7.4 <code>robust_se()</code></h2>
 <p><code>robust_se()</code> returns a copy of the fit with robust
 standard errors by default.</p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>fit_robust <span class="ot">&lt;-</span> fit_classic<span class="sc">$</span><span class="fu">robust_se</span>(<span class="at">type =</span> <span class="st">&quot;HC3&quot;</span>)</span>
-<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a>fit_cluster <span class="ot">&lt;-</span> fit_classic<span class="sc">$</span><span class="fu">robust_se</span>(<span class="at">cluster =</span> debate<span class="sc">$</span>group)</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>fit_robust <span class="ot">&lt;-</span> fit_classic<span class="sc">$</span><span class="fu">robust_se</span>(<span class="at">type =</span> <span class="st">&quot;HC3&quot;</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>fit_cluster <span class="ot">&lt;-</span> fit_classic<span class="sc">$</span><span class="fu">robust_se</span>(<span class="at">cluster =</span> debate<span class="sc">$</span>group)</span></code></pre></div>
 <p>To update the fit object itself, use the update option if
 supported.</p>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>fit_classic<span class="sc">$</span><span class="fu">robust_se</span>(<span class="at">type =</span> <span class="st">&quot;HC3&quot;</span>, <span class="at">update =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>fit_classic<span class="sc">$</span><span class="fu">robust_se</span>(<span class="at">type =</span> <span class="st">&quot;HC3&quot;</span>, <span class="at">update =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 </div>
 <div id="lsmeans" class="section level2">
 <h2>7.5 <code>lsmeans()</code></h2>
 <p><code>lsmeans()</code> computes adjusted marginal means for supported
 models.</p>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>fit_classic<span class="sc">$</span><span class="fu">lsmeans</span>(<span class="sc">~</span> talk)</span>
-<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a>fit_classic<span class="sc">$</span><span class="fu">lsmeans</span>(<span class="sc">~</span> talk <span class="sc">|</span> perf)</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>fit_classic<span class="sc">$</span><span class="fu">lsmeans</span>(<span class="sc">~</span> talk)</span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>fit_classic<span class="sc">$</span><span class="fu">lsmeans</span>(<span class="sc">~</span> talk <span class="sc">|</span> perf)</span></code></pre></div>
 </div>
 </div>
 <div id="model-comparison" class="section level1">
@@ -1491,8 +1511,8 @@ criterion according to the estimation method and the question.</p>
 <h2>8.1 Bayes Factor</h2>
 <p>Bayes factors are usually computed by bridge sampling from MCMC
 fits.</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>bf <span class="ot">&lt;-</span> fit_full<span class="sc">$</span><span class="fu">bayes_factor</span>(fit_null)</span>
-<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>bf</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a>bf <span class="ot">&lt;-</span> fit_full<span class="sc">$</span><span class="fu">bayes_factor</span>(fit_null)</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>bf</span></code></pre></div>
 <p>Use Bayes factors when the prior is part of the scientific question.
 Do not compare models with incompatible data, likelihoods, or unintended
 prior changes.</p>
@@ -1500,24 +1520,24 @@ prior changes.</p>
 <div id="waic-1" class="section level2">
 <h2>8.2 WAIC</h2>
 <p>WAIC requires pointwise log-likelihood values.</p>
-<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a>mdl <span class="ot">&lt;-</span> <span class="fu">rtmb_glm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> dat, <span class="at">family =</span> <span class="st">&quot;bernoulli&quot;</span>, <span class="at">WAIC =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">WAIC</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>mdl <span class="ot">&lt;-</span> <span class="fu">rtmb_glm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> dat, <span class="at">family =</span> <span class="st">&quot;bernoulli&quot;</span>, <span class="at">WAIC =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">WAIC</span>()</span></code></pre></div>
 <p>For custom models, create <code>log_lik</code> in
 <code>generate</code>.</p>
 </div>
 <div id="aicbic" class="section level2">
 <h2>8.3 AIC/BIC</h2>
 <p>Use AIC/BIC for likelihood-based classic or optimization fits.</p>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="fu">AIC</span>(fit_classic)</span>
-<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a><span class="fu">BIC</span>(fit_classic)</span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a><span class="fu">AIC</span>(fit_classic)</span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a><span class="fu">BIC</span>(fit_classic)</span></code></pre></div>
 </div>
 <div id="elbo" class="section level2">
 <h2>8.4 ELBO</h2>
 <p>For VB, the ELBO is mainly a diagnostic and selection criterion among
 VB runs.</p>
-<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">plot_elbo</span>()</span>
-<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">diagnose</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">plot_elbo</span>()</span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">diagnose</span>()</span></code></pre></div>
 </div>
 </div>
 <div id="fixed-parameters" class="section level1">
@@ -1525,25 +1545,25 @@ VB runs.</p>
 <p><code>fixed</code> lets you fix one or more parameters to specified
 values. It can be used when creating a model or by calling
 <code>$fixed_model()</code>.</p>
-<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>mdl_fixed <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(</span>
-<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a>  sat <span class="sc">~</span> talk <span class="sc">*</span> perf,</span>
-<span id="cb36-3"><a href="#cb36-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>
-<span id="cb36-4"><a href="#cb36-4" tabindex="-1"></a>  <span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">b =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>))</span>
-<span id="cb36-5"><a href="#cb36-5" tabindex="-1"></a>)</span>
-<span id="cb36-6"><a href="#cb36-6" tabindex="-1"></a></span>
-<span id="cb36-7"><a href="#cb36-7" tabindex="-1"></a>mdl_fixed2 <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">fixed_model</span>(</span>
-<span id="cb36-8"><a href="#cb36-8" tabindex="-1"></a>  <span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">sigma =</span> <span class="dv">1</span>)</span>
-<span id="cb36-9"><a href="#cb36-9" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>mdl_fixed <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(</span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a>  sat <span class="sc">~</span> talk <span class="sc">*</span> perf,</span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a>  <span class="at">data =</span> debate,</span>
+<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a>  <span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">b =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>))</span>
+<span id="cb37-5"><a href="#cb37-5" tabindex="-1"></a>)</span>
+<span id="cb37-6"><a href="#cb37-6" tabindex="-1"></a></span>
+<span id="cb37-7"><a href="#cb37-7" tabindex="-1"></a>mdl_fixed2 <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">fixed_model</span>(</span>
+<span id="cb37-8"><a href="#cb37-8" tabindex="-1"></a>  <span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">sigma =</span> <span class="dv">1</span>)</span>
+<span id="cb37-9"><a href="#cb37-9" tabindex="-1"></a>)</span></code></pre></div>
 <p>Fixed values should match the parameter names and dimensions used
 internally by the model.</p>
 <div id="checking-parameter-names" class="section level2">
 <h2>9.1 Checking Parameter Names</h2>
 <p>Use summaries, estimates, draws, and printed model code to check the
 names.</p>
-<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">summary</span>()</span>
-<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">draws</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>)</span>
-<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a>mdl<span class="sc">$</span><span class="fu">print_code</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">summary</span>()</span>
+<span id="cb38-2"><a href="#cb38-2" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb38-3"><a href="#cb38-3" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">draws</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>)</span>
+<span id="cb38-4"><a href="#cb38-4" tabindex="-1"></a>mdl<span class="sc">$</span><span class="fu">print_code</span>()</span></code></pre></div>
 </div>
 <div id="internal-handling-of-fixed" class="section level2">
 <h2>9.2 Internal Handling Of <code>fixed</code></h2>
@@ -1560,28 +1580,28 @@ Equality constraints such as “make <code>mean0</code> and
 model parameterization so that both quantities are built from the same
 underlying parameter.</p>
 <p>For example:</p>
-<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a>parameters <span class="ot">=</span> {</span>
-<span id="cb38-2"><a href="#cb38-2" tabindex="-1"></a>  mean_common <span class="ot">&lt;-</span> <span class="fu">Dim</span>()</span>
-<span id="cb38-3"><a href="#cb38-3" tabindex="-1"></a>}</span>
-<span id="cb38-4"><a href="#cb38-4" tabindex="-1"></a>transform <span class="ot">=</span> {</span>
-<span id="cb38-5"><a href="#cb38-5" tabindex="-1"></a>  mean0 <span class="ot">&lt;-</span> mean_common</span>
-<span id="cb38-6"><a href="#cb38-6" tabindex="-1"></a>  mean1 <span class="ot">&lt;-</span> mean_common</span>
-<span id="cb38-7"><a href="#cb38-7" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a>parameters <span class="ot">=</span> {</span>
+<span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a>  mean_common <span class="ot">&lt;-</span> <span class="fu">Dim</span>()</span>
+<span id="cb39-3"><a href="#cb39-3" tabindex="-1"></a>}</span>
+<span id="cb39-4"><a href="#cb39-4" tabindex="-1"></a>transform <span class="ot">=</span> {</span>
+<span id="cb39-5"><a href="#cb39-5" tabindex="-1"></a>  mean0 <span class="ot">&lt;-</span> mean_common</span>
+<span id="cb39-6"><a href="#cb39-6" tabindex="-1"></a>  mean1 <span class="ot">&lt;-</span> mean_common</span>
+<span id="cb39-7"><a href="#cb39-7" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div id="using-optimization-results-as-fixed-values" class="section level2">
 <h2>9.4 Using Optimization Results As Fixed Values</h2>
-<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">num_estimate =</span> <span class="dv">10</span>)</span>
-<span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a>est <span class="ot">&lt;-</span> fit_map<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb39-3"><a href="#cb39-3" tabindex="-1"></a></span>
-<span id="cb39-4"><a href="#cb39-4" tabindex="-1"></a>mdl_fixed <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">fixed_model</span>(</span>
-<span id="cb39-5"><a href="#cb39-5" tabindex="-1"></a>  <span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">b =</span> est<span class="sc">$</span>b)</span>
-<span id="cb39-6"><a href="#cb39-6" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">num_estimate =</span> <span class="dv">10</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" tabindex="-1"></a>est <span class="ot">&lt;-</span> fit_map<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" tabindex="-1"></a></span>
+<span id="cb40-4"><a href="#cb40-4" tabindex="-1"></a>mdl_fixed <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">fixed_model</span>(</span>
+<span id="cb40-5"><a href="#cb40-5" tabindex="-1"></a>  <span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">b =</span> est<span class="sc">$</span>b)</span>
+<span id="cb40-6"><a href="#cb40-6" tabindex="-1"></a>)</span></code></pre></div>
 </div>
 <div id="using-mcmc-results-as-fixed-values" class="section level2">
 <h2>9.5 Using MCMC Results As Fixed Values</h2>
 <p>Use posterior summaries, not raw draws, as fixed values.</p>
-<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a>eap <span class="ot">&lt;-</span> fit_mcmc<span class="sc">$</span><span class="fu">EAP</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb40-2"><a href="#cb40-2" tabindex="-1"></a>mdl_fixed <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">fixed_model</span>(<span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">b =</span> eap<span class="sc">$</span>b))</span></code></pre></div>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" tabindex="-1"></a>eap <span class="ot">&lt;-</span> fit_mcmc<span class="sc">$</span><span class="fu">EAP</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb41-2"><a href="#cb41-2" tabindex="-1"></a>mdl_fixed <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">fixed_model</span>(<span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">b =</span> eap<span class="sc">$</span>b))</span></code></pre></div>
 </div>
 <div id="fixed-and-bayes-factors" class="section level2">
 <h2>9.6 <code>fixed</code> And Bayes Factors</h2>
@@ -1593,25 +1613,25 @@ constraints must be chosen deliberately.</p>
 <div id="rtmb-code-blocks" class="section level1">
 <h1>10. <code>rtmb_code()</code> Blocks</h1>
 <p><code>rtmb_code()</code> separates model code into blocks.</p>
-<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="fu">rtmb_code</span>(</span>
-<span id="cb41-2"><a href="#cb41-2" tabindex="-1"></a>  <span class="at">setup =</span> {</span>
-<span id="cb41-3"><a href="#cb41-3" tabindex="-1"></a>    N <span class="ot">&lt;-</span> <span class="fu">length</span>(Y)</span>
-<span id="cb41-4"><a href="#cb41-4" tabindex="-1"></a>  },</span>
-<span id="cb41-5"><a href="#cb41-5" tabindex="-1"></a>  <span class="at">parameters =</span> {</span>
-<span id="cb41-6"><a href="#cb41-6" tabindex="-1"></a>    mu <span class="ot">&lt;-</span> <span class="fu">Dim</span>()</span>
-<span id="cb41-7"><a href="#cb41-7" tabindex="-1"></a>    sigma <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="at">lower =</span> <span class="dv">0</span>)</span>
-<span id="cb41-8"><a href="#cb41-8" tabindex="-1"></a>  },</span>
-<span id="cb41-9"><a href="#cb41-9" tabindex="-1"></a>  <span class="at">transform =</span> {</span>
-<span id="cb41-10"><a href="#cb41-10" tabindex="-1"></a>    z <span class="ot">&lt;-</span> (Y <span class="sc">-</span> mu) <span class="sc">/</span> sigma</span>
-<span id="cb41-11"><a href="#cb41-11" tabindex="-1"></a>  },</span>
-<span id="cb41-12"><a href="#cb41-12" tabindex="-1"></a>  <span class="at">model =</span> {</span>
-<span id="cb41-13"><a href="#cb41-13" tabindex="-1"></a>    Y <span class="sc">~</span> <span class="fu">normal</span>(mu, sigma)</span>
-<span id="cb41-14"><a href="#cb41-14" tabindex="-1"></a>  },</span>
-<span id="cb41-15"><a href="#cb41-15" tabindex="-1"></a>  <span class="at">generate =</span> {</span>
-<span id="cb41-16"><a href="#cb41-16" tabindex="-1"></a>    log_lik <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y, mu, sigma, <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb41-17"><a href="#cb41-17" tabindex="-1"></a>    <span class="fu">report</span>(log_lik)</span>
-<span id="cb41-18"><a href="#cb41-18" tabindex="-1"></a>  }</span>
-<span id="cb41-19"><a href="#cb41-19" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="fu">rtmb_code</span>(</span>
+<span id="cb42-2"><a href="#cb42-2" tabindex="-1"></a>  <span class="at">setup =</span> {</span>
+<span id="cb42-3"><a href="#cb42-3" tabindex="-1"></a>    N <span class="ot">&lt;-</span> <span class="fu">length</span>(Y)</span>
+<span id="cb42-4"><a href="#cb42-4" tabindex="-1"></a>  },</span>
+<span id="cb42-5"><a href="#cb42-5" tabindex="-1"></a>  <span class="at">parameters =</span> {</span>
+<span id="cb42-6"><a href="#cb42-6" tabindex="-1"></a>    mu <span class="ot">&lt;-</span> <span class="fu">Dim</span>()</span>
+<span id="cb42-7"><a href="#cb42-7" tabindex="-1"></a>    sigma <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="at">lower =</span> <span class="dv">0</span>)</span>
+<span id="cb42-8"><a href="#cb42-8" tabindex="-1"></a>  },</span>
+<span id="cb42-9"><a href="#cb42-9" tabindex="-1"></a>  <span class="at">transform =</span> {</span>
+<span id="cb42-10"><a href="#cb42-10" tabindex="-1"></a>    z <span class="ot">&lt;-</span> (Y <span class="sc">-</span> mu) <span class="sc">/</span> sigma</span>
+<span id="cb42-11"><a href="#cb42-11" tabindex="-1"></a>  },</span>
+<span id="cb42-12"><a href="#cb42-12" tabindex="-1"></a>  <span class="at">model =</span> {</span>
+<span id="cb42-13"><a href="#cb42-13" tabindex="-1"></a>    Y <span class="sc">~</span> <span class="fu">normal</span>(mu, sigma)</span>
+<span id="cb42-14"><a href="#cb42-14" tabindex="-1"></a>  },</span>
+<span id="cb42-15"><a href="#cb42-15" tabindex="-1"></a>  <span class="at">generate =</span> {</span>
+<span id="cb42-16"><a href="#cb42-16" tabindex="-1"></a>    log_lik <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y, mu, sigma, <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb42-17"><a href="#cb42-17" tabindex="-1"></a>    <span class="fu">report</span>(log_lik)</span>
+<span id="cb42-18"><a href="#cb42-18" tabindex="-1"></a>  }</span>
+<span id="cb42-19"><a href="#cb42-19" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <colgroup>
 <col width="18%" />
@@ -1657,32 +1677,44 @@ constraints must be chosen deliberately.</p>
 <li>Group indexes.</li>
 <li>Helper functions that operate on data only.</li>
 </ul>
-<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a>setup <span class="ot">=</span> {</span>
-<span id="cb42-2"><a href="#cb42-2" tabindex="-1"></a>  N <span class="ot">&lt;-</span> <span class="fu">nrow</span>(df)</span>
-<span id="cb42-3"><a href="#cb42-3" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2, df)</span>
-<span id="cb42-4"><a href="#cb42-4" tabindex="-1"></a>  K <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X)</span>
-<span id="cb42-5"><a href="#cb42-5" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" tabindex="-1"></a>setup <span class="ot">=</span> {</span>
+<span id="cb43-2"><a href="#cb43-2" tabindex="-1"></a>  N <span class="ot">&lt;-</span> <span class="fu">nrow</span>(df)</span>
+<span id="cb43-3"><a href="#cb43-3" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2, df)</span>
+<span id="cb43-4"><a href="#cb43-4" tabindex="-1"></a>  K <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X)</span>
+<span id="cb43-5"><a href="#cb43-5" tabindex="-1"></a>}</span></code></pre></div>
+<p>The read-only name <code>.data</code> refers to the original object
+passed to <code>rtmb_model(data = ...)</code> and exists only while
+<code>setup</code> is evaluated. For example, use
+<code>Y &lt;- as.matrix(.data)</code> for a matrix or data frame, and
+<code>S &lt;- as.matrix(.data$sets)</code> for a named list.</p>
+<p>Wrapper-generated code follows the same rule. If a wrapper accepts
+several data-like arguments, it combines them into one named list; code
+containing <code>.data$x</code> and <code>.data$y</code>, for example,
+is reproduced with <code>data = list(x = x, y = y)</code>. Structural
+options are kept in the generated code as explicit internal constants,
+such as <code>K &lt;- 5</code> for <code>nfactors = 5</code>, rather
+than mixed into the observations.</p>
 </div>
 <div id="what-belongs-in-transform" class="section level2">
 <h2>10.2 What Belongs In <code>transform</code></h2>
 <p>Use <code>transform</code> for derived quantities that depend on
 parameters and may need standard errors or ADREPORT-style treatment.</p>
-<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" tabindex="-1"></a>transform <span class="ot">=</span> {</span>
-<span id="cb43-2"><a href="#cb43-2" tabindex="-1"></a>  eta <span class="ot">&lt;-</span> Intercept <span class="sc">+</span> X <span class="sc">%*%</span> b</span>
-<span id="cb43-3"><a href="#cb43-3" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">inv_logit</span>(eta)</span>
-<span id="cb43-4"><a href="#cb43-4" tabindex="-1"></a>  <span class="fu">report</span>(p)</span>
-<span id="cb43-5"><a href="#cb43-5" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a>transform <span class="ot">=</span> {</span>
+<span id="cb44-2"><a href="#cb44-2" tabindex="-1"></a>  eta <span class="ot">&lt;-</span> Intercept <span class="sc">+</span> X <span class="sc">%*%</span> b</span>
+<span id="cb44-3"><a href="#cb44-3" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">inv_logit</span>(eta)</span>
+<span id="cb44-4"><a href="#cb44-4" tabindex="-1"></a>  <span class="fu">report</span>(p)</span>
+<span id="cb44-5"><a href="#cb44-5" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div id="what-belongs-in-generate" class="section level2">
 <h2>10.3 What Belongs In <code>generate</code></h2>
 <p>Use <code>generate</code> for quantities computed after estimation,
 such as predictions, correlations, posterior predictive summaries, and
 pointwise log-likelihoods.</p>
-<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a>generate <span class="ot">=</span> {</span>
-<span id="cb44-2"><a href="#cb44-2" tabindex="-1"></a>  y_rep_mean <span class="ot">&lt;-</span> mu</span>
-<span id="cb44-3"><a href="#cb44-3" tabindex="-1"></a>  log_lik <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y, mu, sigma, <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb44-4"><a href="#cb44-4" tabindex="-1"></a>  <span class="fu">report</span>(y_rep_mean, log_lik)</span>
-<span id="cb44-5"><a href="#cb44-5" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" tabindex="-1"></a>generate <span class="ot">=</span> {</span>
+<span id="cb45-2"><a href="#cb45-2" tabindex="-1"></a>  y_rep_mean <span class="ot">&lt;-</span> mu</span>
+<span id="cb45-3"><a href="#cb45-3" tabindex="-1"></a>  log_lik <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y, mu, sigma, <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb45-4"><a href="#cb45-4" tabindex="-1"></a>  <span class="fu">report</span>(y_rep_mean, log_lik)</span>
+<span id="cb45-5"><a href="#cb45-5" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div id="choosing-between-transform-and-generate" class="section level2">
 <h2>10.4 Choosing Between <code>transform</code> And
@@ -1697,12 +1729,12 @@ different purposes.</p>
 <div id="parameter-declarations-and-types" class="section level1">
 <h1>11. Parameter Declarations And Types</h1>
 <p>Parameters are declared with <code>Dim()</code>.</p>
-<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" tabindex="-1"></a>parameters <span class="ot">=</span> {</span>
-<span id="cb45-2"><a href="#cb45-2" tabindex="-1"></a>  alpha <span class="ot">&lt;-</span> <span class="fu">Dim</span>()</span>
-<span id="cb45-3"><a href="#cb45-3" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">Dim</span>(K)</span>
-<span id="cb45-4"><a href="#cb45-4" tabindex="-1"></a>  L <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="fu">c</span>(P, P), <span class="at">type =</span> <span class="st">&quot;CF_corr&quot;</span>)</span>
-<span id="cb45-5"><a href="#cb45-5" tabindex="-1"></a>  sigma <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="at">lower =</span> <span class="dv">0</span>)</span>
-<span id="cb45-6"><a href="#cb45-6" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a>parameters <span class="ot">=</span> {</span>
+<span id="cb46-2"><a href="#cb46-2" tabindex="-1"></a>  alpha <span class="ot">&lt;-</span> <span class="fu">Dim</span>()</span>
+<span id="cb46-3"><a href="#cb46-3" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">Dim</span>(K)</span>
+<span id="cb46-4"><a href="#cb46-4" tabindex="-1"></a>  L <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="fu">c</span>(P, P), <span class="at">type =</span> <span class="st">&quot;CF_corr&quot;</span>)</span>
+<span id="cb46-5"><a href="#cb46-5" tabindex="-1"></a>  sigma <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="at">lower =</span> <span class="dv">0</span>)</span>
+<span id="cb46-6"><a href="#cb46-6" tabindex="-1"></a>}</span></code></pre></div>
 <div id="dimensions" class="section level2">
 <h2>11.1 Dimensions</h2>
 <table>
@@ -1773,18 +1805,18 @@ different purposes.</p>
 <h2>11.3 <code>random = TRUE</code></h2>
 <p>Use <code>random = TRUE</code> for latent variables or random effects
 to be marginalized by Laplace approximation in optimization.</p>
-<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a>parameters <span class="ot">=</span> {</span>
-<span id="cb46-2"><a href="#cb46-2" tabindex="-1"></a>  u <span class="ot">&lt;-</span> <span class="fu">Dim</span>(J, <span class="at">random =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb46-3"><a href="#cb46-3" tabindex="-1"></a>  tau <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="at">lower =</span> <span class="dv">0</span>)</span>
-<span id="cb46-4"><a href="#cb46-4" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" tabindex="-1"></a>parameters <span class="ot">=</span> {</span>
+<span id="cb47-2"><a href="#cb47-2" tabindex="-1"></a>  u <span class="ot">&lt;-</span> <span class="fu">Dim</span>(J, <span class="at">random =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb47-3"><a href="#cb47-3" tabindex="-1"></a>  tau <span class="ot">&lt;-</span> <span class="fu">Dim</span>(<span class="at">lower =</span> <span class="dv">0</span>)</span>
+<span id="cb47-4"><a href="#cb47-4" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 </div>
 <div id="distribution-overview" class="section level1">
 <h1>12. Distribution Overview</h1>
 <p>Distributions can be used with Stan-like sampling statements or with
 explicit log-density functions.</p>
-<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" tabindex="-1"></a>Y <span class="sc">~</span> <span class="fu">normal</span>(mu, sigma)</span>
-<span id="cb47-2"><a href="#cb47-2" tabindex="-1"></a>lp <span class="ot">&lt;-</span> lp <span class="sc">+</span> <span class="fu">normal_lpdf</span>(Y, mu, sigma)</span></code></pre></div>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" tabindex="-1"></a>Y <span class="sc">~</span> <span class="fu">normal</span>(mu, sigma)</span>
+<span id="cb48-2"><a href="#cb48-2" tabindex="-1"></a>lp <span class="ot">&lt;-</span> lp <span class="sc">+</span> <span class="fu">normal_lpdf</span>(Y, mu, sigma)</span></code></pre></div>
 <div id="continuous-distributions" class="section level2">
 <h2>12.1 Continuous Distributions</h2>
 <p>Common continuous distributions include:</p>
@@ -1831,16 +1863,16 @@ explicit log-density functions.</p>
 <h2>12.2 Discrete Distributions</h2>
 <p>Common discrete distributions include Bernoulli, binomial, Poisson,
 categorical, ordered-logistic, and negative-binomial families.</p>
-<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" tabindex="-1"></a>y <span class="sc">~</span> <span class="fu">bernoulli_logit</span>(eta)</span>
-<span id="cb48-2"><a href="#cb48-2" tabindex="-1"></a>y <span class="sc">~</span> <span class="fu">poisson</span>(lambda)</span>
-<span id="cb48-3"><a href="#cb48-3" tabindex="-1"></a>y <span class="sc">~</span> <span class="fu">ordered_logistic</span>(eta, cutpoints)</span></code></pre></div>
+<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" tabindex="-1"></a>y <span class="sc">~</span> <span class="fu">bernoulli_logit</span>(eta)</span>
+<span id="cb49-2"><a href="#cb49-2" tabindex="-1"></a>y <span class="sc">~</span> <span class="fu">poisson</span>(lambda)</span>
+<span id="cb49-3"><a href="#cb49-3" tabindex="-1"></a>y <span class="sc">~</span> <span class="fu">ordered_logistic</span>(eta, cutpoints)</span></code></pre></div>
 </div>
 <div id="multivariate-and-matrix-distributions" class="section level2">
 <h2>12.3 Multivariate And Matrix Distributions</h2>
 <p>Use multivariate distributions for correlated outcomes and random
 effects.</p>
-<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" tabindex="-1"></a>Y <span class="sc">~</span> <span class="fu">multi_normal_CF</span>(<span class="at">mean =</span> mu, <span class="at">sd =</span> sigma, <span class="at">CF_Omega =</span> L_corr)</span>
-<span id="cb49-2"><a href="#cb49-2" tabindex="-1"></a>L_corr <span class="sc">~</span> <span class="fu">lkj_CF_corr</span>(<span class="dv">1</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" tabindex="-1"></a>Y <span class="sc">~</span> <span class="fu">multi_normal_CF</span>(<span class="at">mean =</span> mu, <span class="at">sd =</span> sigma, <span class="at">CF_Omega =</span> L_corr)</span>
+<span id="cb50-2"><a href="#cb50-2" tabindex="-1"></a>L_corr <span class="sc">~</span> <span class="fu">lkj_CF_corr</span>(<span class="dv">1</span>)</span></code></pre></div>
 </div>
 <div id="mixtures-and-special-distributions" class="section level2">
 <h2>12.4 Mixtures And Special Distributions</h2>
@@ -1848,12 +1880,12 @@ effects.</p>
 combine them with <code>log_sum_exp()</code>.</p>
 <p>For response-time models with both a response time and a binary
 choice, use the multi-observation syntax:</p>
-<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" tabindex="-1"></a><span class="fu">obs</span>(RT, Choice) <span class="sc">~</span> <span class="fu">diffusion</span>(alpha, tau, beta, delta)</span></code></pre></div>
-<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" tabindex="-1"></a>log_dens_mat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(mu[<span class="dv">1</span>] <span class="sc">*</span> <span class="dv">0</span>, N, K)</span>
-<span id="cb51-2"><a href="#cb51-2" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>K) {</span>
-<span id="cb51-3"><a href="#cb51-3" tabindex="-1"></a>  log_dens_mat[, k] <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y, mu[k], sigma[k], <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb51-4"><a href="#cb51-4" tabindex="-1"></a>}</span>
-<span id="cb51-5"><a href="#cb51-5" tabindex="-1"></a>lp <span class="ot">&lt;-</span> lp <span class="sc">+</span> <span class="fu">sum</span>(<span class="fu">log_sum_exp</span>(<span class="fu">t</span>(<span class="fu">t</span>(log_dens_mat) <span class="sc">+</span> <span class="fu">log</span>(theta))))</span></code></pre></div>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" tabindex="-1"></a><span class="fu">obs</span>(RT, Choice) <span class="sc">~</span> <span class="fu">diffusion</span>(alpha, tau, beta, delta)</span></code></pre></div>
+<div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" tabindex="-1"></a>log_dens_mat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(mu[<span class="dv">1</span>] <span class="sc">*</span> <span class="dv">0</span>, N, K)</span>
+<span id="cb52-2"><a href="#cb52-2" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>K) {</span>
+<span id="cb52-3"><a href="#cb52-3" tabindex="-1"></a>  log_dens_mat[, k] <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y, mu[k], sigma[k], <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb52-4"><a href="#cb52-4" tabindex="-1"></a>}</span>
+<span id="cb52-5"><a href="#cb52-5" tabindex="-1"></a>lp <span class="ot">&lt;-</span> lp <span class="sc">+</span> <span class="fu">sum</span>(<span class="fu">log_sum_exp</span>(<span class="fu">t</span>(<span class="fu">t</span>(log_dens_mat) <span class="sc">+</span> <span class="fu">log</span>(theta))))</span></code></pre></div>
 </div>
 </div>
 <div id="math-and-stabilization-functions" class="section level1">
@@ -1911,8 +1943,8 @@ choice, use the multi-observation syntax:</p>
 </table>
 <p>When writing categorical models with a baseline category, the natural
 pattern can be used inside <code>rtmb_code()</code>.</p>
-<div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" tabindex="-1"></a>log_pi <span class="ot">&lt;-</span> <span class="fu">log_softmax</span>(<span class="fu">c</span>(<span class="dv">0</span>, eta))</span>
-<span id="cb52-2"><a href="#cb52-2" tabindex="-1"></a>pi <span class="ot">&lt;-</span> <span class="fu">softmax</span>(<span class="fu">c</span>(<span class="dv">0</span>, eta))</span></code></pre></div>
+<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" tabindex="-1"></a>log_pi <span class="ot">&lt;-</span> <span class="fu">log_softmax</span>(<span class="fu">c</span>(<span class="dv">0</span>, eta))</span>
+<span id="cb53-2"><a href="#cb53-2" tabindex="-1"></a>pi <span class="ot">&lt;-</span> <span class="fu">softmax</span>(<span class="fu">c</span>(<span class="dv">0</span>, eta))</span></code></pre></div>
 </div>
 <div id="ad-taping-and-performance" class="section level1">
 <h1>14. AD Taping And Performance</h1>
@@ -1922,16 +1954,16 @@ evaluates more reliably.</p>
 <div id="use-setup" class="section level2">
 <h2>14.1 Use <code>setup</code></h2>
 <p>Move data-only calculations to <code>setup</code>.</p>
-<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" tabindex="-1"></a>setup <span class="ot">=</span> {</span>
-<span id="cb53-2"><a href="#cb53-2" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2, df)</span>
-<span id="cb53-3"><a href="#cb53-3" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" tabindex="-1"></a>setup <span class="ot">=</span> {</span>
+<span id="cb54-2"><a href="#cb54-2" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> x1 <span class="sc">+</span> x2, df)</span>
+<span id="cb54-3"><a href="#cb54-3" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div id="prefer-vectorization" class="section level2">
 <h2>14.2 Prefer Vectorization</h2>
 <p>Prefer vectorized operations when they are clear and
 AD-compatible.</p>
-<div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" tabindex="-1"></a>mu <span class="ot">&lt;-</span> Intercept <span class="sc">+</span> X <span class="sc">%*%</span> b</span>
-<span id="cb54-2"><a href="#cb54-2" tabindex="-1"></a>Y <span class="sc">~</span> <span class="fu">normal</span>(mu, sigma)</span></code></pre></div>
+<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" tabindex="-1"></a>mu <span class="ot">&lt;-</span> Intercept <span class="sc">+</span> X <span class="sc">%*%</span> b</span>
+<span id="cb55-2"><a href="#cb55-2" tabindex="-1"></a>Y <span class="sc">~</span> <span class="fu">normal</span>(mu, sigma)</span></code></pre></div>
 </div>
 <div id="avoid-apply-style-functions-in-ad-code" class="section level2">
 <h2>14.3 Avoid <code>apply</code>-Style Functions In AD Code</h2>
@@ -1943,24 +1975,24 @@ especially for AD values.</p>
 <h2>14.4 Notes On <code>if</code> And <code>ifelse</code></h2>
 <p>Avoid branching on parameter-dependent quantities. Branching on data
 or setup values is usually fine.</p>
-<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" tabindex="-1"></a><span class="co"># Good: branch decided by data/setup</span></span>
-<span id="cb55-2"><a href="#cb55-2" tabindex="-1"></a><span class="cf">if</span> (family <span class="sc">==</span> <span class="st">&quot;gaussian&quot;</span>) {</span>
-<span id="cb55-3"><a href="#cb55-3" tabindex="-1"></a>  Y <span class="sc">~</span> <span class="fu">normal</span>(mu, sigma)</span>
-<span id="cb55-4"><a href="#cb55-4" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb56"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" tabindex="-1"></a><span class="co"># Good: branch decided by data/setup</span></span>
+<span id="cb56-2"><a href="#cb56-2" tabindex="-1"></a><span class="cf">if</span> (family <span class="sc">==</span> <span class="st">&quot;gaussian&quot;</span>) {</span>
+<span id="cb56-3"><a href="#cb56-3" tabindex="-1"></a>  Y <span class="sc">~</span> <span class="fu">normal</span>(mu, sigma)</span>
+<span id="cb56-4"><a href="#cb56-4" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div id="rtmb_vector-and-rtmb_array" class="section level2">
 <h2>14.5 <code>rtmb_vector()</code> And <code>rtmb_array()</code></h2>
 <p>Use <code>rtmb_vector()</code> and <code>rtmb_array()</code> when you
 need a mutable container that will receive AD values inside a loop.</p>
-<div class="sourceCode" id="cb56"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" tabindex="-1"></a>log_lik <span class="ot">&lt;-</span> <span class="fu">rtmb_vector</span>(<span class="dv">0</span>, N)</span>
-<span id="cb56-2"><a href="#cb56-2" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>N) {</span>
-<span id="cb56-3"><a href="#cb56-3" tabindex="-1"></a>  log_lik[i] <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y[i], mu[i], sigma)</span>
-<span id="cb56-4"><a href="#cb56-4" tabindex="-1"></a>}</span></code></pre></div>
-<p>For matrices or arrays:</p>
-<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">rtmb_array</span>(<span class="dv">0</span>, <span class="at">dim =</span> <span class="fu">c</span>(N, K))</span>
-<span id="cb57-2"><a href="#cb57-2" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>K) {</span>
-<span id="cb57-3"><a href="#cb57-3" tabindex="-1"></a>  A[, k] <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y, mu[k], sigma[k], <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
+<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" tabindex="-1"></a>log_lik <span class="ot">&lt;-</span> <span class="fu">rtmb_vector</span>(<span class="dv">0</span>, N)</span>
+<span id="cb57-2"><a href="#cb57-2" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>N) {</span>
+<span id="cb57-3"><a href="#cb57-3" tabindex="-1"></a>  log_lik[i] <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y[i], mu[i], sigma)</span>
 <span id="cb57-4"><a href="#cb57-4" tabindex="-1"></a>}</span></code></pre></div>
+<p>For matrices or arrays:</p>
+<div class="sourceCode" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">rtmb_array</span>(<span class="dv">0</span>, <span class="at">dim =</span> <span class="fu">c</span>(N, K))</span>
+<span id="cb58-2"><a href="#cb58-2" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>K) {</span>
+<span id="cb58-3"><a href="#cb58-3" tabindex="-1"></a>  A[, k] <span class="ot">&lt;-</span> <span class="fu">normal_lpdf</span>(Y, mu[k], sigma[k], <span class="at">sum =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb58-4"><a href="#cb58-4" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div id="taping-time-and-ad-evaluation-speed" class="section level2">
 <h2>14.6 Taping Time And AD Evaluation Speed</h2>
@@ -1986,75 +2018,75 @@ assignment.</li>
 <h1>15. Common Recipes</h1>
 <div id="get-only-estimates-from-mcmc" class="section level2">
 <h2>15.1 Get Only Estimates From MCMC</h2>
-<div class="sourceCode" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb58-2"><a href="#cb58-2" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">EAP</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>)</span>
-<span id="cb58-3"><a href="#cb58-3" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">MAP</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb59-2"><a href="#cb59-2" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">EAP</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>)</span>
+<span id="cb59-3"><a href="#cb59-3" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">MAP</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>)</span></code></pre></div>
 </div>
 <div id="use-map-initial-values-for-mcmc" class="section level2">
 <h2>15.2 Use MAP Initial Values For MCMC</h2>
-<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">num_estimate =</span> <span class="dv">20</span>)</span>
-<span id="cb59-2"><a href="#cb59-2" tabindex="-1"></a>init <span class="ot">&lt;-</span> fit_map<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb59-3"><a href="#cb59-3" tabindex="-1"></a>fit_mcmc <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>(<span class="at">init =</span> init)</span></code></pre></div>
+<div class="sourceCode" id="cb60"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" tabindex="-1"></a>fit_map <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">optimize</span>(<span class="at">num_estimate =</span> <span class="dv">20</span>)</span>
+<span id="cb60-2"><a href="#cb60-2" tabindex="-1"></a>init <span class="ot">&lt;-</span> fit_map<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;parameters&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb60-3"><a href="#cb60-3" tabindex="-1"></a>fit_mcmc <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>(<span class="at">init =</span> init)</span></code></pre></div>
 </div>
 <div id="extract-only-generated-quantities" class="section level2">
 <h2>15.3 Extract Only Generated Quantities</h2>
-<div class="sourceCode" id="cb60"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;generate&quot;</span>)</span>
-<span id="cb60-2"><a href="#cb60-2" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">generated_quantities</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" tabindex="-1"></a>fit<span class="sc">$</span><span class="fu">estimate</span>(<span class="at">pars =</span> <span class="st">&quot;generate&quot;</span>)</span>
+<span id="cb61-2"><a href="#cb61-2" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">generated_quantities</span>()</span></code></pre></div>
 </div>
 <div id="extract-draws-including-random-effects" class="section level2">
 <h2>15.4 Extract Draws Including Random Effects</h2>
-<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">draws</span>(<span class="at">include_random =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb62"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" tabindex="-1"></a>fit_mcmc<span class="sc">$</span><span class="fu">draws</span>(<span class="at">include_random =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 </div>
 <div id="check-vb-convergence" class="section level2">
 <h2>15.5 Check VB Convergence</h2>
-<div class="sourceCode" id="cb62"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" tabindex="-1"></a>fit_vb <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">variational</span>(<span class="at">num_estimate =</span> <span class="dv">5</span>)</span>
-<span id="cb62-2"><a href="#cb62-2" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">plot_elbo</span>()</span>
-<span id="cb62-3"><a href="#cb62-3" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">diagnose</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" tabindex="-1"></a>fit_vb <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">variational</span>(<span class="at">num_estimate =</span> <span class="dv">5</span>)</span>
+<span id="cb63-2"><a href="#cb63-2" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">plot_elbo</span>()</span>
+<span id="cb63-3"><a href="#cb63-3" tabindex="-1"></a>fit_vb<span class="sc">$</span><span class="fu">diagnose</span>()</span></code></pre></div>
 </div>
 <div id="compare-models-with-classic-estimation" class="section level2">
 <h2>15.6 Compare Models With Classic Estimation</h2>
-<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" tabindex="-1"></a>fit1 <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(y <span class="sc">~</span> x1, <span class="at">data =</span> dat)<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb63-2"><a href="#cb63-2" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(y <span class="sc">~</span> x1 <span class="sc">+</span> x2, <span class="at">data =</span> dat)<span class="sc">$</span><span class="fu">classic</span>()</span>
-<span id="cb63-3"><a href="#cb63-3" tabindex="-1"></a></span>
-<span id="cb63-4"><a href="#cb63-4" tabindex="-1"></a><span class="fu">anova</span>(fit1, fit2)</span>
-<span id="cb63-5"><a href="#cb63-5" tabindex="-1"></a><span class="fu">AIC</span>(fit1, fit2)</span>
-<span id="cb63-6"><a href="#cb63-6" tabindex="-1"></a><span class="fu">BIC</span>(fit1, fit2)</span></code></pre></div>
+<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" tabindex="-1"></a>fit1 <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(y <span class="sc">~</span> x1, <span class="at">data =</span> dat)<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb64-2"><a href="#cb64-2" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(y <span class="sc">~</span> x1 <span class="sc">+</span> x2, <span class="at">data =</span> dat)<span class="sc">$</span><span class="fu">classic</span>()</span>
+<span id="cb64-3"><a href="#cb64-3" tabindex="-1"></a></span>
+<span id="cb64-4"><a href="#cb64-4" tabindex="-1"></a><span class="fu">anova</span>(fit1, fit2)</span>
+<span id="cb64-5"><a href="#cb64-5" tabindex="-1"></a><span class="fu">AIC</span>(fit1, fit2)</span>
+<span id="cb64-6"><a href="#cb64-6" tabindex="-1"></a><span class="fu">BIC</span>(fit1, fit2)</span></code></pre></div>
 </div>
 <div id="compare-coefficient-inclusion-with-a-bayes-factor" class="section level2">
 <h2>15.7 Compare Coefficient Inclusion With A Bayes Factor</h2>
-<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" tabindex="-1"></a>mdl_full <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(y <span class="sc">~</span> x1 <span class="sc">+</span> x2, <span class="at">data =</span> dat, <span class="at">prior =</span> <span class="fu">prior_normal</span>())</span>
-<span id="cb64-2"><a href="#cb64-2" tabindex="-1"></a>mdl_null <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(y <span class="sc">~</span> x1, <span class="at">data =</span> dat, <span class="at">prior =</span> <span class="fu">prior_normal</span>())</span>
-<span id="cb64-3"><a href="#cb64-3" tabindex="-1"></a></span>
-<span id="cb64-4"><a href="#cb64-4" tabindex="-1"></a>fit_full <span class="ot">&lt;-</span> mdl_full<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb64-5"><a href="#cb64-5" tabindex="-1"></a>fit_null <span class="ot">&lt;-</span> mdl_null<span class="sc">$</span><span class="fu">sample</span>()</span>
-<span id="cb64-6"><a href="#cb64-6" tabindex="-1"></a></span>
-<span id="cb64-7"><a href="#cb64-7" tabindex="-1"></a>fit_full<span class="sc">$</span><span class="fu">bayes_factor</span>(fit_null)</span></code></pre></div>
+<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" tabindex="-1"></a>mdl_full <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(y <span class="sc">~</span> x1 <span class="sc">+</span> x2, <span class="at">data =</span> dat, <span class="at">prior =</span> <span class="fu">prior_normal</span>())</span>
+<span id="cb65-2"><a href="#cb65-2" tabindex="-1"></a>mdl_null <span class="ot">&lt;-</span> <span class="fu">rtmb_lm</span>(y <span class="sc">~</span> x1, <span class="at">data =</span> dat, <span class="at">prior =</span> <span class="fu">prior_normal</span>())</span>
+<span id="cb65-3"><a href="#cb65-3" tabindex="-1"></a></span>
+<span id="cb65-4"><a href="#cb65-4" tabindex="-1"></a>fit_full <span class="ot">&lt;-</span> mdl_full<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb65-5"><a href="#cb65-5" tabindex="-1"></a>fit_null <span class="ot">&lt;-</span> mdl_null<span class="sc">$</span><span class="fu">sample</span>()</span>
+<span id="cb65-6"><a href="#cb65-6" tabindex="-1"></a></span>
+<span id="cb65-7"><a href="#cb65-7" tabindex="-1"></a>fit_full<span class="sc">$</span><span class="fu">bayes_factor</span>(fit_null)</span></code></pre></div>
 </div>
 <div id="build-a-fixed-model-explicitly" class="section level2">
 <h2>15.8 Build A Fixed Model Explicitly</h2>
-<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" tabindex="-1"></a>mdl_fixed <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">fixed_model</span>(</span>
-<span id="cb65-2"><a href="#cb65-2" tabindex="-1"></a>  <span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">b =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>))</span>
-<span id="cb65-3"><a href="#cb65-3" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" tabindex="-1"></a>mdl_fixed <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">fixed_model</span>(</span>
+<span id="cb66-2"><a href="#cb66-2" tabindex="-1"></a>  <span class="at">fixed =</span> <span class="fu">list</span>(<span class="at">b =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>))</span>
+<span id="cb66-3"><a href="#cb66-3" tabindex="-1"></a>)</span></code></pre></div>
 </div>
 <div id="upgrade-fit" class="section level2">
 <h2>15.9 Upgrade An Old Fit Object</h2>
 <p>Use <code>upgrade_fit()</code> when you want to reuse a saved fit
 object with the current class definitions after updating the
 package.</p>
-<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;old-fit.rds&quot;</span>)</span>
-<span id="cb66-2"><a href="#cb66-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">upgrade_fit</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;old-fit.rds&quot;</span>)</span>
+<span id="cb67-2"><a href="#cb67-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">upgrade_fit</span>(fit)</span></code></pre></div>
 <p>If the embedded model object also needs current methods, upgrade it
 as well.</p>
-<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">upgrade_fit</span>(fit, <span class="at">model =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">upgrade_fit</span>(fit, <span class="at">model =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 </div>
 <div id="run-mcmc-in-parallel" class="section level2">
 <h2>15.10 Run MCMC In Parallel</h2>
-<div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>(</span>
-<span id="cb68-2"><a href="#cb68-2" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">4</span>,</span>
-<span id="cb68-3"><a href="#cb68-3" tabindex="-1"></a>  <span class="at">parallel =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb68-4"><a href="#cb68-4" tabindex="-1"></a>  <span class="at">sampling =</span> <span class="dv">1000</span>,</span>
-<span id="cb68-5"><a href="#cb68-5" tabindex="-1"></a>  <span class="at">warmup =</span> <span class="dv">1000</span></span>
-<span id="cb68-6"><a href="#cb68-6" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> mdl<span class="sc">$</span><span class="fu">sample</span>(</span>
+<span id="cb69-2"><a href="#cb69-2" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">4</span>,</span>
+<span id="cb69-3"><a href="#cb69-3" tabindex="-1"></a>  <span class="at">parallel =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb69-4"><a href="#cb69-4" tabindex="-1"></a>  <span class="at">sampling =</span> <span class="dv">1000</span>,</span>
+<span id="cb69-5"><a href="#cb69-5" tabindex="-1"></a>  <span class="at">warmup =</span> <span class="dv">1000</span></span>
+<span id="cb69-6"><a href="#cb69-6" tabindex="-1"></a>)</span></code></pre></div>
 <p>Parallel workers need access to the functions and data used by the
 model. Wrapper models preserve the setup environment needed by generated
 code.</p>

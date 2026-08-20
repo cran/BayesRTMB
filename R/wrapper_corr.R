@@ -9,7 +9,11 @@
 #' @param ID A character string or expression specifying the group ID variable for multilevel models.
 #' @param covariates Optional numeric matrix or data frame of covariates to be included in the joint MVN model.
 #' @param method Correlation method for \code{classic()}: \code{"pearson"}, \code{"spearman"}, or \code{"reml"}.
-#' @param prior Prior configuration object: `prior_flat()`, `prior_normal()`, or `prior_weak()`. Default is `prior_flat()`.
+#' @param prior Prior configuration object: `prior_flat()`, `prior_normal()`, or
+#'   `prior_weak()`. Default is `prior_flat()`. For `prior_normal()`, correlation
+#'   models use the aliases `mean_sd` and `sd_rate`, which override the common
+#'   arguments `mu_sd` and `sigma_rate`. An LKJ prior with `lkj_eta = 1` is added
+#'   automatically unless `lkj_eta` is supplied explicitly.
 #' @param y_range Optional numeric vector or matrix defining the theoretical range (min, max) of response variables.
 #' Required when using \code{prior_weak()}. Can be a vector of length 2 (applies to all variables) or a matrix/list of length P.
 #' @param init Optional list of initial values.
@@ -200,6 +204,10 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
     stop("The response data matrix must be numeric.", call. = FALSE)
   }
 
+  Y_input <- as.matrix(Y_mat)
+  X_input <- if (is.null(X_mat)) NULL else as.matrix(X_mat)
+  ID_input <- id_val
+
   if (missing == "listwise") {
     if (!is.null(X_mat)) {
       valid_idx <- stats::complete.cases(Y_mat, X_mat)
@@ -231,6 +239,64 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
   } else {
      P_x <- 0
      control_names <- NULL
+  }
+
+  model_data <- list(Y = Y_input)
+  setup_exprs_data <- list(
+    "# Response data",
+    quote(Y <- as.matrix(.data$Y))
+  )
+  if (P_x > 0) {
+    model_data$covariates <- X_input
+    setup_exprs_data <- c(setup_exprs_data, list(
+      "# Covariates",
+      quote(covariates <- as.matrix(.data$covariates))
+    ))
+  }
+  if (!is.null(ID_input)) {
+    model_data$ID <- ID_input
+    setup_exprs_data <- c(setup_exprs_data, list(
+      "# Group identifier",
+      quote(ID <- .data$ID)
+    ))
+  }
+  if (missing == "listwise") {
+    complete_expr <- if (P_x > 0) {
+      quote(valid_idx <- stats::complete.cases(Y, covariates))
+    } else {
+      quote(valid_idx <- stats::complete.cases(Y))
+    }
+    setup_exprs_data <- c(setup_exprs_data, list(
+      complete_expr,
+      quote(Y <- Y[valid_idx, , drop = FALSE])
+    ))
+    if (P_x > 0) {
+      setup_exprs_data[[length(setup_exprs_data) + 1L]] <-
+        quote(covariates <- covariates[valid_idx, , drop = FALSE])
+    }
+    if (!is.null(ID_input)) {
+      setup_exprs_data[[length(setup_exprs_data) + 1L]] <- quote(ID <- ID[valid_idx])
+    }
+  }
+  setup_exprs_data[[length(setup_exprs_data) + 1L]] <- quote(P_y <- ncol(Y))
+  if (P_x > 0) {
+    setup_exprs_data <- c(setup_exprs_data, list(
+      quote(P_x <- ncol(covariates)),
+      quote(Y <- cbind(Y, covariates))
+    ))
+  } else {
+    setup_exprs_data[[length(setup_exprs_data) + 1L]] <- quote(P_x <- 0L)
+  }
+  setup_exprs_data <- c(setup_exprs_data, list(
+    quote(N <- nrow(Y)),
+    quote(P <- ncol(Y))
+  ))
+  if (!is.null(ID_input)) {
+    setup_exprs_data <- c(setup_exprs_data, list(
+      quote(group_factor <- as.factor(ID)),
+      quote(group_id <- as.integer(group_factor)),
+      quote(J <- nlevels(group_factor))
+    ))
   }
 
   N <- nrow(Y_mat)
@@ -296,15 +362,22 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
      is_weak <- identical(prior_type, "weak")
 
      if (is_normal) {
-       if (is.null(prior$mu_sd) && !is.null(prior$Intercept_sd)) {
-         prior$mu_sd <- prior$Intercept_sd
+       prior_mean_sd <- if ("mean_sd" %in% names(prior)) prior$mean_sd else prior$mu_sd
+       if (is.null(prior_mean_sd) && !is.null(prior$Intercept_sd)) {
+         prior_mean_sd <- prior$Intercept_sd
        }
+       prior_sd_rate <- if ("sd_rate" %in% names(prior)) prior$sd_rate else prior$sigma_rate
+       prior_lkj_eta <- if ("lkj_eta" %in% names(prior)) prior$lkj_eta else 1
+     } else {
+       prior_mean_sd <- NULL
+       prior_sd_rate <- NULL
+       prior_lkj_eta <- prior$lkj_eta
      }
 
      use_weak_info <- prior_type %in% c("weak")
      multivariate <- P > 1
 
-     setup_exprs <- list()
+     setup_exprs <- setup_exprs_data
      if (use_weak_info) {
        if (is.null(y_range)) {
          stop("Specifying 'y_range' is required when using prior_weak().")
@@ -321,9 +394,9 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
        mid_y_val <- (Y_range_mat[, 2] + Y_range_mat[, 1]) / 2
        base_scale <- half_d_y * prior$sd_ratio
 
-       setup_exprs[[length(setup_exprs) + 1]] <- quote(mid_y <- mid_y)
-       setup_exprs[[length(setup_exprs) + 1]] <- quote(alpha_prior_sd <- alpha_prior_sd)
-       setup_exprs[[length(setup_exprs) + 1]] <- quote(sigma_rate_vec <- sigma_rate_vec)
+       setup_exprs[[length(setup_exprs) + 1]] <- bquote(mid_y <- .(mid_y_val))
+       setup_exprs[[length(setup_exprs) + 1]] <- bquote(alpha_prior_sd <- .(half_d_y))
+       setup_exprs[[length(setup_exprs) + 1]] <- bquote(sigma_rate_vec <- .(1.0 / base_scale))
      }
      setup_ast <- as.call(c(list(as.name("{")), setup_exprs))
 
@@ -342,9 +415,9 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
 
      model_exprs <- list(as.name("{"))
       if (multivariate) {
-        if (!is.null(prior$lkj_eta)) {
-          model_exprs[[length(model_exprs) + 1]] <- bquote(L_corr_between ~ lkj_CF_corr(.(prior$lkj_eta)))
-          model_exprs[[length(model_exprs) + 1]] <- bquote(L_corr_within ~ lkj_CF_corr(.(prior$lkj_eta)))
+        if (!is.null(prior_lkj_eta)) {
+          model_exprs[[length(model_exprs) + 1]] <- bquote(L_corr_between ~ lkj_CF_corr(.(prior_lkj_eta)))
+          model_exprs[[length(model_exprs) + 1]] <- bquote(L_corr_within ~ lkj_CF_corr(.(prior_lkj_eta)))
         }
         model_exprs[[length(model_exprs) + 1]] <- quote(u ~ multi_normal_CF(mean = rep(0, P), sd = sigma_between, CF_Omega = L_corr_between))
       } else {
@@ -363,13 +436,12 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
        model_exprs[[length(model_exprs) + 1]] <- quote(sigma_within ~ exponential(sigma_rate_vec))
        model_exprs[[length(model_exprs) + 1]] <- quote(mu ~ normal(mid_y, alpha_prior_sd))
       } else if (prior_type == "normal") {
-        if (!is.null(prior$sigma_rate)) {
-          model_exprs[[length(model_exprs) + 1]] <- bquote(sigma_between ~ exponential(.(prior$sigma_rate)))
-          model_exprs[[length(model_exprs) + 1]] <- bquote(sigma_within ~ exponential(.(prior$sigma_rate)))
+        if (!is.null(prior_sd_rate)) {
+          model_exprs[[length(model_exprs) + 1]] <- bquote(sigma_between ~ exponential(.(prior_sd_rate)))
+          model_exprs[[length(model_exprs) + 1]] <- bquote(sigma_within ~ exponential(.(prior_sd_rate)))
         }
-        if (!is.null(prior$mu_sd) || !is.null(prior$Intercept_sd)) {
-          mu_sd_val <- if (!is.null(prior$mu_sd)) prior$mu_sd else prior$Intercept_sd
-          model_exprs[[length(model_exprs) + 1]] <- bquote(mu ~ normal(0, .(mu_sd_val)))
+        if (!is.null(prior_mean_sd)) {
+          model_exprs[[length(model_exprs) + 1]] <- bquote(mu ~ normal(0, .(prior_mean_sd)))
         }
       }
      model_ast <- as.call(model_exprs)
@@ -418,15 +490,8 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
        }
      }
 
-     data_list <- list(Y = Y_mat, group_id = group_id, N = N, P = P, J = J, P_y = P_y, P_x = P_x)
-     if (use_weak_info) {
-       data_list$mid_y <- mid_y_val
-       data_list$alpha_prior_sd <- half_d_y
-       data_list$sigma_rate_vec <- 1.0 / base_scale
-     }
-
      mdl_code <- list(setup = setup_ast, parameters = param_ast, transform = transform_ast, model = model_ast, env = parent.frame())
-     mdl_code$setup_env <- .rtmb_setup_env(environment(), setup_ast, exclude = names(data_list))
+     mdl_code$setup_env <- .rtmb_setup_env(environment(), setup_ast, exclude = names(model_data))
      if (!is.null(generate_ast)) mdl_code$generate <- .rtmb_waic_generate_ast(NULL, generate_ast)
      class(mdl_code) <- "rtmb_code"
 
@@ -450,7 +515,7 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
 
      view_order <- c("pcorr", "B_corr", "W_corr", "corr", "ICC", "mu", "sigma_between", "sigma_within", "sigma")
 
-     obj <- rtmb_model(data_list, mdl_code, par_names = v_names, init = init_list, fixed = fixed, view = view_order)
+     obj <- rtmb_model(model_data, mdl_code, par_names = v_names, init = init_list, fixed = fixed, view = view_order)
      obj$raw_data <- data
 
      obj$type <- "corr"
@@ -502,14 +567,19 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
      is_weak <- identical(prior_type, "weak")
 
      if (is_normal) {
-       if (is.null(prior$mu_sd) && !is.null(prior$Intercept_sd)) {
-         prior$mu_sd <- prior$Intercept_sd
+       prior_mean_sd <- if ("mean_sd" %in% names(prior)) prior$mean_sd else prior$mu_sd
+       if (is.null(prior_mean_sd) && !is.null(prior$Intercept_sd)) {
+         prior_mean_sd <- prior$Intercept_sd
        }
+       prior_sd_rate <- if ("sd_rate" %in% names(prior)) prior$sd_rate else prior$sigma_rate
+       prior_lkj_eta <- if ("lkj_eta" %in% names(prior)) prior$lkj_eta else 1
+     } else {
+       prior_mean_sd <- NULL
+       prior_sd_rate <- NULL
+       prior_lkj_eta <- prior$lkj_eta
      }
 
-     setup_exprs <- list(as.name("{"))
-     setup_exprs[[length(setup_exprs) + 1]] <- quote(N <- nrow(Y))
-     setup_exprs[[length(setup_exprs) + 1]] <- quote(P <- ncol(Y))
+     setup_exprs <- c(list(as.name("{")), setup_exprs_data)
      if (missing == "listwise") {
        setup_exprs[[length(setup_exprs) + 1]] <- quote(Y_bar <- colMeans(Y))
        setup_exprs[[length(setup_exprs) + 1]] <- quote(S_Y <- cov(Y) * (N - 1))
@@ -534,9 +604,9 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
        alpha_prior_sd_val <- (y_range_mat[, 2] - y_range_mat[, 1]) / 2
        sigma_rate_val <- 1 / (alpha_prior_sd_val * 0.5)
 
-       setup_exprs[[length(setup_exprs) + 1]] <- quote(mid_y <- mid_y)
-       setup_exprs[[length(setup_exprs) + 1]] <- quote(alpha_prior_sd <- alpha_prior_sd)
-       setup_exprs[[length(setup_exprs) + 1]] <- quote(sigma_rate_vec <- sigma_rate_vec)
+       setup_exprs[[length(setup_exprs) + 1]] <- bquote(mid_y <- .(mid_y_val))
+       setup_exprs[[length(setup_exprs) + 1]] <- bquote(alpha_prior_sd <- .(alpha_prior_sd_val))
+       setup_exprs[[length(setup_exprs) + 1]] <- bquote(sigma_rate_vec <- .(sigma_rate_val))
      }
      setup_ast <- as.call(setup_exprs)
 
@@ -556,26 +626,25 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
        model_exprs[[length(model_exprs) + 1]] <- quote(mean ~ normal(mid_y, alpha_prior_sd))
        model_exprs[[length(model_exprs) + 1]] <- quote(sd ~ exponential(sigma_rate_vec))
       } else if (prior_type == "normal") {
-        if (!is.null(prior$mu_sd) || !is.null(prior$Intercept_sd)) {
-          mu_sd_val <- if (!is.null(prior$mu_sd)) prior$mu_sd else prior$Intercept_sd
-          model_exprs[[length(model_exprs) + 1]] <- bquote(mean ~ normal(0, .(mu_sd_val)))
+        if (!is.null(prior_mean_sd)) {
+          model_exprs[[length(model_exprs) + 1]] <- bquote(mean ~ normal(0, .(prior_mean_sd)))
         }
-        if (!is.null(prior$sigma_rate)) {
-          model_exprs[[length(model_exprs) + 1]] <- bquote(sd ~ exponential(.(prior$sigma_rate)))
+        if (!is.null(prior_sd_rate)) {
+          model_exprs[[length(model_exprs) + 1]] <- bquote(sd ~ exponential(.(prior_sd_rate)))
         }
       }
 
       if (P == 2) {
-        if (!is.null(prior$lkj_eta)) {
-          model_exprs[[length(model_exprs) + 1]] <- bquote(corr ~ lkj_corr(.(prior$lkj_eta)))
+        if (!is.null(prior_lkj_eta)) {
+          model_exprs[[length(model_exprs) + 1]] <- bquote(corr ~ lkj_corr(.(prior_lkj_eta)))
         }
         model_exprs[[length(model_exprs) + 1]] <- quote(CF_corr <- rtmb_array(0, dim = c(2, 2), seed = corr))
         model_exprs[[length(model_exprs) + 1]] <- quote(CF_corr[1, 1] <- 1)
         model_exprs[[length(model_exprs) + 1]] <- quote(CF_corr[2, 1] <- corr)
         model_exprs[[length(model_exprs) + 1]] <- quote(CF_corr[2, 2] <- sqrt(1 - corr^2))
       } else {
-        if (!is.null(prior$lkj_eta)) {
-          model_exprs[[length(model_exprs) + 1]] <- bquote(CF_corr ~ lkj_CF_corr(.(prior$lkj_eta)))
+        if (!is.null(prior_lkj_eta)) {
+          model_exprs[[length(model_exprs) + 1]] <- bquote(CF_corr ~ lkj_CF_corr(.(prior_lkj_eta)))
         }
       }
 
@@ -621,13 +690,7 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
      if (!is.null(generate_ast)) mdl_code$generate <- .rtmb_waic_generate_ast(NULL, generate_ast)
      class(mdl_code) <- "rtmb_code"
 
-     dat_list <- list(Y = Y_mat, P_y = P_y, P_x = P_x)
-     if (prior_type == "weak") {
-       dat_list$mid_y <- mid_y_val
-       dat_list$alpha_prior_sd <- alpha_prior_sd_val
-       dat_list$sigma_rate_vec <- sigma_rate_val
-     }
-     mdl_code$setup_env <- .rtmb_setup_env(environment(), setup_ast, exclude = names(dat_list))
+     mdl_code$setup_env <- .rtmb_setup_env(environment(), setup_ast, exclude = names(model_data))
 
      v_names <- list(mean = var_names, sd = var_names)
      if (P == 2) {
@@ -642,7 +705,7 @@ rtmb_corr <- function(x = NULL, data = NULL, ID = NULL,
      } else init
 
      view_vars <- if (P_x > 0) c("pcorr", "B_corr", "W_corr", "corr", "mean", "sd") else c("B_corr", "W_corr", "corr", "mean", "sd")
-     obj <- rtmb_model(data = dat_list, code = mdl_code, par_names = v_names, init = init_list, fixed = fixed, view = view_vars)
+     obj <- rtmb_model(data = model_data, code = mdl_code, par_names = v_names, init = init_list, fixed = fixed, view = view_vars)
 
     obj$raw_data <- data
     obj$type <- "corr"

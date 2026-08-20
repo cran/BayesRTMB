@@ -533,17 +533,16 @@ MCMC の結果から bridge sampling による周辺尤度や Bayes factor
 ## 
 ## rtmb_code(
 ##   setup = {
-##     mf &lt;- model.frame(formula, df)
+##     mf &lt;- model.frame(sat ~ talk + perf, na.action = na.omit)
 ##     Y &lt;- model.response(mf)
-##     X_full &lt;- model.matrix(formula, mf)
-##     X &lt;- X_full[, colnames(X_full) != &quot;(Intercept)&quot;, drop = FALSE]
-##     N &lt;- length(Y)
+##     X &lt;- model.matrix(sat ~ talk + perf, mf)[, -1, drop = FALSE]
+##     N &lt;- nrow(mf)
 ##     K &lt;- ncol(X)
 ##   }, 
 ##   parameters = {
 ##     Intercept &lt;- Dim(1)
 ##     b &lt;- Dim(K)
-##     sigma &lt;- Dim(num_sigma_groups, lower = 0)
+##     sigma &lt;- Dim(1, lower = 0)
 ##   }, 
 ##   model = {
 ##     # Transform

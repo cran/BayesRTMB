@@ -56,8 +56,24 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 
 ## ----eval=FALSE---------------------------------------------------------------
 # setup = {
-#   N <- length(Y)  # Get the sample size of the observed data
-#   P <- ncol(X)    # Get the number of columns in the design matrix (number of predictors)
+#   # For data = list(Y = y, X = x)
+#   Y <- as.numeric(.data$Y)
+#   X <- as.matrix(.data$X)
+#   N <- length(Y)
+#   P <- ncol(X)
+# }
+
+## ----eval=FALSE---------------------------------------------------------------
+# setup = {
+#   Y <- as.matrix(.data)
+#   N <- nrow(Y)
+#   P <- ncol(Y)
+# }
+
+## ----eval=FALSE---------------------------------------------------------------
+# setup = {
+#   x_gmc <- center_grand_mean(.data$x)
+#   x_cwc <- center_within_cluster(.data$x, .data$group)
 # }
 
 ## -----------------------------------------------------------------------------
@@ -147,6 +163,27 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # 
 # fit_vb <- mdl_exgaussian$variational()
 # fit_vb
+
+## ----eval=FALSE---------------------------------------------------------------
+# predict_exgaussian <- rtmb_code(
+#   generate = {
+#     y_rep <- rnorm(length(Y), mu, sigma) + rexp(length(Y), rate = lambda)
+#     report(y_rep)
+#   }
+# )
+# 
+# yrep <- fit_mcmc$posterior_predict(
+#   code = predict_exgaussian,
+#   draws = 100,
+#   seed = 123
+# )
+# fit_mcmc$pp_check(
+#   code = predict_exgaussian,
+#   observed = "Y",
+#   type = "auto",
+#   draws = 100,
+#   seed = 123
+# )
 
 ## ----eval=FALSE---------------------------------------------------------------
 # model = {

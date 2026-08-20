@@ -19,9 +19,9 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # 
 # code <- rtmb_code(
 #   setup = {
-#     # data frameの列を、モデル内で使う変数名に結び付ける
-#     Y <- sat
-#     X <- talk
+#     # 元のdata frameから、モデル内で使う変数を明示的に取り出す
+#     Y <- .data$sat
+#     X <- .data$talk
 # 
 #     # setupでは、AD対象外の前処理や補助関数の定義もできる
 #     center <- function(x) x - mean(x)
@@ -132,6 +132,12 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 ## -----------------------------------------------------------------------------
 # d <- fit_mcmc$diagnose()
 # print(d)
+
+## -----------------------------------------------------------------------------
+# draw_array <- fit_mcmc$draws(pars = "b")
+# 
+# summary_mcmc(draw_array)
+# summary_mcmc(draw_array, chains = 1:2, max_rows = NULL)
 
 ## -----------------------------------------------------------------------------
 # fit_mcmc$transformed_draws()
@@ -537,8 +543,8 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 # 
 # code <- rtmb_code(
 #   setup = {
-#     Y <- sat
-#     X <- talk
+#     Y <- .data$sat
+#     X <- .data$talk
 #     N <- length(Y)
 #   },
 #   parameters = {
