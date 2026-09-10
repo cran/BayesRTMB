@@ -64,6 +64,45 @@ test_that("Mixed model metadata separation and profile() logic", {
   expect_false(is.null(prof_mm))
 })
 
+test_that("classic() lmer fixed-effect SE uses GLS covariance", {
+  old_silent <- options(BayesRTMB.silent = TRUE)
+  on.exit(options(old_silent), add = TRUE)
+
+  fit <- rtmb_lmer(sat ~ talk + perf + (1 | group), data = debate)$classic()
+
+  X <- cbind(Intercept = 1, fit$model$data$X)
+  sigma <- as.numeric(fit$par$sigma)
+  tau <- as.numeric(fit$par$sd)
+  group_idx <- as.integer(fit$model$data$group_idx)
+  Z <- as.matrix(fit$model$data$Z_mat)
+
+  V <- diag(rep(sigma^2, nrow(X)))
+  for (g in unique(group_idx)) {
+    idx <- which(group_idx == g)
+    Z_g <- Z[idx, , drop = FALSE]
+    V[idx, idx] <- V[idx, idx, drop = FALSE] + tau^2 * tcrossprod(Z_g)
+  }
+
+  V_beta <- solve(crossprod(X, solve(V, X)))
+  rows <- c("Intercept", "b[talk]", "b[perf]")
+
+  expect_equal(
+    unname(fit$fit[rows, "Std. Error"]),
+    unname(sqrt(diag(V_beta))),
+    tolerance = 1e-6
+  )
+  expect_equal(
+    unname(fit$vcov[rows, rows]),
+    unname(V_beta),
+    tolerance = 1e-6
+  )
+  expect_equal(
+    unname(fit$vcov_unc[seq_along(rows), seq_along(rows)]),
+    unname(V_beta),
+    tolerance = 1e-6
+  )
+})
+
 test_that("se_method = 'none' and df_method = 'bw' rejection", {
   Y1 <- rnorm(20); Y2 <- rnorm(20)
   mdl_tt <- rtmb_ttest(Y1, Y2)
@@ -79,6 +118,37 @@ test_that("se_method = 'none' and df_method = 'bw' rejection", {
   expect_false("df" %in% colnames(tab_none))
 
   expect_error(mdl_tt$optimize(df_method = "bw"), "not supported")
+})
+
+test_that("sampling SE works with a one-dimensional covariance matrix", {
+  old_silent <- options(BayesRTMB.silent = TRUE)
+  on.exit(options(old_silent), add = TRUE)
+
+  code_binom <- rtmb_code(
+    parameters = {
+      theta <- Dim(lower = 0, upper = 1)
+    },
+    model = {
+      Y ~ binomial(Trial, theta)
+      theta ~ beta(1, 1)
+    }
+  )
+  mdl_binom <- rtmb_model(
+    data = list(Trial = 10, Y = 6),
+    code = code_binom,
+    silent = TRUE
+  )
+
+  fit_map <- mdl_binom$optimize(
+    se_method = "sampling",
+    num_samples = 20,
+    seed = 1
+  )
+
+  tab <- fit_map$summary()
+  expect_s3_class(fit_map, "map_fit")
+  expect_true("theta" %in% rownames(tab))
+  expect_true(is.finite(tab["theta", "Std. Error"]))
 })
 
 test_that("classic() regression and prior restriction", {

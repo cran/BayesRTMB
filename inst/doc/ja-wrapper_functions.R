@@ -23,25 +23,25 @@ knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 
 ## -----------------------------------------------------------------------------
 # mdl <- rtmb_lm(sat ~ talk * perf, data = debate)
-# fit <- mdl$sample()
-# fit$summary()
+# fit_mcmc <- mdl$sample()
+# fit_mcmc$summary()
 
 ## -----------------------------------------------------------------------------
-# fit <- mdl$optimize()
-# fit$summary()
+# fit_map <- mdl$optimize()
+# fit_map$summary()
 
 ## -----------------------------------------------------------------------------
-# fit <- mdl$classic()
-# fit$summary()
+# fit_classic <- mdl$classic()
+# fit_classic$summary()
 
 ## -----------------------------------------------------------------------------
-# yrep <- fit$posterior_predict(draws = 100, seed = 123)
-# fit$pp_check(type = "auto", draws = 100, seed = 123)
-# fit$pp_check(stat = mean, draws = 100, seed = 123)
+# yrep <- fit_map$posterior_predict(draws = 100, seed = 123)
+# fit_map$pp_check(type = "auto", draws = 100, seed = 123)
+# fit_map$pp_check(stat = mean, draws = 100, seed = 123)
 
 ## -----------------------------------------------------------------------------
-# fit$pp_check(x = "talk", draws = 100, seed = 123)
-# fit$pp_check(x = ".fitted", draws = 100, seed = 123)
+# fit_map$pp_check(x = "talk", draws = 100, seed = 123)
+# fit_map$pp_check(x = ".fitted", draws = 100, seed = 123)
 
 ## -----------------------------------------------------------------------------
 # fit_lmer$pp_check(random = "conditional")
